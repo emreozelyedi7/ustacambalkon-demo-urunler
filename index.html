@@ -1239,65 +1239,96 @@
             neck.rotation.x = Math.PI / 2;
             neck.position.set(0, 0, 0.008);
             pivot.add(neck);
+
+            const leverArm = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.072, 0.008), matCheapHandle);
+            leverArm.position.set(0, -0.032, 0.016);
+            pivot.add(leverArm);
+
+            root.add(pivot);
+            return { root, pivot };
+        }
+
         function createGlassMaterialArray(isShortSide) {
-            // BoxGeometry face order: +X, -X, +Y, -Y, +Z, -Z
-            // Long/Compare panels: +Z faces balcony interior, -Z faces exterior
-            // Short side panels (rotated +90° Y): -Z faces balcony interior, +Z faces exterior
+            // BoxGeometry face order: [+x, -x, +y, -y, +z, -z]
+            // Long side / Compare: +z is balcony interior, -z is exterior
+            // Short side (rotated +90° around Y): -z is balcony interior (-X), +z is exterior (+X)
             return isShortSide
                 ? [matGlassEdge, matGlassEdge, matGlassEdge, matGlassEdge, matGlassOutside, matGlassInside]
                 : [matGlassEdge, matGlassEdge, matGlassEdge, matGlassEdge, matGlassInside, matGlassOutside];
         }
 
-        function buildProGoldPanel(panelW, panelH, hasHandle, handleOnRight, isShortSide = false) {
+        function buildProGoldPanel(panelW, panelH, opts = {}) {
+            const {
+                isShortSide = false,
+                hasHandle = false,
+                hasLeftGasket = true,
+                hasRightGasket = true
+            } = opts;
+
             const panel = new THREE.Group();
-            const stileW = 0.034;
-            const bazaH = 0.046;
+            const stileW = 0.030;
+            const railH = 0.036;
             const depth = FRAME_THICK;
 
-            const botBaza = new THREE.Mesh(new THREE.BoxGeometry(panelW, bazaH, depth), matAluminum);
-            botBaza.position.set(panelW / 2, bazaH / 2, 0);
-            botBaza.castShadow = true;
-            panel.add(botBaza);
+            // Bottom & Top Aluminum Rails
+            const botRail = new THREE.Mesh(new THREE.BoxGeometry(panelW, railH, depth), matAluminum);
+            botRail.position.set(panelW / 2, railH / 2, 0);
+            botRail.castShadow = true;
+            botRail.receiveShadow = true;
+            panel.add(botRail);
 
-            const topBaza = new THREE.Mesh(new THREE.BoxGeometry(panelW, bazaH, depth), matAluminum);
-            topBaza.position.set(panelW / 2, panelH - bazaH / 2, 0);
-            topBaza.castShadow = true;
-            panel.add(topBaza);
+            const topRail = new THREE.Mesh(new THREE.BoxGeometry(panelW, railH, depth), matAluminum);
+            topRail.position.set(panelW / 2, panelH - railH / 2, 0);
+            topRail.castShadow = true;
+            topRail.receiveShadow = true;
+            panel.add(topRail);
 
-            const stileH = panelH - bazaH * 2;
+            // Left & Right Vertical Aluminum Stiles (4-sided cassette frame)
+            const stileH = panelH - railH * 2;
             const leftStile = new THREE.Mesh(new THREE.BoxGeometry(stileW, stileH, depth), matAluminum);
             leftStile.position.set(stileW / 2, panelH / 2, 0);
             leftStile.castShadow = true;
+            leftStile.receiveShadow = true;
             panel.add(leftStile);
 
             const rightStile = new THREE.Mesh(new THREE.BoxGeometry(stileW, stileH, depth), matAluminum);
             rightStile.position.set(panelW - stileW / 2, panelH / 2, 0);
             rightStile.castShadow = true;
+            rightStile.receiveShadow = true;
             panel.add(rightStile);
 
-            // Full-Width Solid Black EPDM Gasket covering the entire aluminum profile depth top-to-bottom
-            const gasketH = panelH - 0.004;
-            const gasketGeo = new THREE.BoxGeometry(0.006, gasketH, depth);
-            const leftGasket = new THREE.Mesh(gasketGeo, matEPDM);
-            leftGasket.position.set(-0.003, panelH / 2, 0);
-            panel.add(leftGasket);
+            // Full-Width Edge-to-Edge EPDM Gaskets (covers entire aluminum profile width)
+            const gasketThick = 0.0055;
+            if (hasLeftGasket) {
+                const gLeft = new THREE.Mesh(
+                    new THREE.BoxGeometry(gasketThick, panelH - 0.004, depth + 0.001),
+                    matEPDM
+                );
+                gLeft.position.set(-gasketThick / 2 + 0.0005, panelH / 2, 0);
+                panel.add(gLeft);
+            }
+            if (hasRightGasket) {
+                const gRight = new THREE.Mesh(
+                    new THREE.BoxGeometry(gasketThick, panelH - 0.004, depth + 0.001),
+                    matEPDM
+                );
+                gRight.position.set(panelW + gasketThick / 2 - 0.0005, panelH / 2, 0);
+                panel.add(gRight);
+            }
 
-            const rightGasket = new THREE.Mesh(gasketGeo, matEPDM);
-            rightGasket.position.set(panelW + 0.003, panelH / 2, 0);
-            panel.add(rightGasket);
-
+            // 8mm Tempered Glass Pane (Two-sided inside/outside materials for realistic Füme effect)
             const glassW = panelW - stileW * 2 + 0.006;
-            const glassH = panelH - bazaH * 2 + 0.006;
-            const glass = new THREE.Mesh(
+            const glassH = panelH - railH * 2 + 0.006;
+            const glassMesh = new THREE.Mesh(
                 new THREE.BoxGeometry(glassW, glassH, GLASS_THICK),
                 createGlassMaterialArray(isShortSide)
             );
-            glass.position.set(panelW / 2, panelH / 2, 0);
-            panel.add(glass);
+            glassMesh.position.set(panelW / 2, panelH / 2, 0);
+            panel.add(glassMesh);
 
-            const rLeftX = Math.min(0.11, panelW * 0.22);
-            const rRightX = panelW - rLeftX;
-            [rLeftX, rRightX].forEach(rx => {
+            // Heavy-Duty Large Orange Double-Disc Rollers (2 top, 2 bottom)
+            const rollerOffsets = [0.095, panelW - 0.095];
+            rollerOffsets.forEach(rx => {
                 const botRoller = createRollerCarriage(false, false);
                 botRoller.position.set(rx, 0, 0);
                 panel.add(botRoller);
@@ -1307,35 +1338,77 @@
                 panel.add(topRoller);
             });
 
-            let leverPivot = null;
+            // Optional Ispanyolet Lock Handle + Internal Top/Bottom Lock Rods
+            let handlePivot = null;
             if (hasHandle) {
-                const hx = handleOnRight ? (panelW - stileW / 2) : (stileW / 2);
                 const handleObj = createIspanyoletHandle();
-                if (isShortSide) {
-                    handleObj.root.position.set(hx, 0.62, -(depth / 2 + 0.006));
-                    handleObj.root.rotation.y = Math.PI;
-                } else {
-                    handleObj.root.position.set(hx, 0.62, depth / 2 + 0.006);
-                }
+                handlePivot = handleObj.pivot;
+                const zSign = isShortSide ? -1 : 1;
+                handleObj.root.position.set(panelW - stileW / 2, 0.62, zSign * (depth / 2 + 0.007));
+                if (isShortSide) handleObj.root.rotation.y = Math.PI;
                 panel.add(handleObj.root);
-                leverPivot = handleObj.pivot;
 
-                const rodGeo = new THREE.CylinderGeometry(0.0035, 0.0035, panelH - 0.06, 8);
-                const rod = new THREE.Mesh(rodGeo, matSteel);
-                rod.position.set(hx, panelH / 2, 0);
-                rod.visible = isXRayEnabled;
-                panel.add(rod);
-                lockRodMeshes.push(rod);
+                // Internal steel locking rods (visible in X-Ray mode)
+                const rodTop = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.0038, 0.0038, panelH - 0.62, 8),
+                    matSteel
+                );
+                rodTop.position.set(panelW - stileW / 2, 0.62 + (panelH - 0.62) / 2, 0);
+                panel.add(rodTop);
+                lockRodMeshes.push(rodTop);
+
+                const rodBot = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.0038, 0.0038, 0.62, 8),
+                    matSteel
+                );
+                rodBot.position.set(panelW - stileW / 2, 0.31, 0);
+                panel.add(rodBot);
+                lockRodMeshes.push(rodBot);
             }
 
-            return { group: panel, leverPivot };
+            return { group: panel, handlePivot };
         }
 
-        function buildCitaliPanel(panelW, panelH, hasRightCita, hasSimpleHandle, isShortSide = false) {
+        function createLeakDropGroup(xPos, panelH, zSign) {
+            const g = new THREE.Group();
+            g.position.set(xPos, 0, zSign * 0.012);
+            g.visible = false;
+
+            const drops = [];
+            for (let i = 0; i < 6; i++) {
+                const drop = new THREE.Mesh(new THREE.CapsuleGeometry(0.0032, 0.014, 4, 6), matRainDrop);
+                drop.position.set((Math.random() - 0.5) * 0.008, 0.15 + (i / 6) * (panelH - 0.25), 0);
+                drop.userData.speed = 0.38 + Math.random() * 0.25;
+                drop.userData.maxH = panelH - 0.08;
+                g.add(drop);
+                drops.push(drop);
+            }
+
+            // Subtle wet puddle sheen on bottom baza
+            const puddle = new THREE.Mesh(
+                new THREE.BoxGeometry(0.085, 0.003, 0.022),
+                matRainDrop
+            );
+            puddle.position.set(0, 0.037, zSign * 0.004);
+            g.add(puddle);
+
+            g.userData.drops = drops;
+            citaLeakGroups.push(g);
+            return g;
+        }
+
+        function buildCitaliPanel(panelW, panelH, opts = {}) {
+            const {
+                isShortSide = false,
+                hasHandle = false,
+                hasRightStrip = false
+            } = opts;
+
             const panel = new THREE.Group();
-            const bazaH = 0.032;
+            const bazaH = 0.034;
             const bazaD = 0.022;
 
+            // Thinner Bottom & Top Aluminum Bazas ONLY (no vertical aluminum frames)
             const botBaza = new THREE.Mesh(new THREE.BoxGeometry(panelW, bazaH, bazaD), matAluminum);
             botBaza.position.set(panelW / 2, bazaH / 2, 0);
             botBaza.castShadow = true;
@@ -1346,60 +1419,33 @@
             topBaza.castShadow = true;
             panel.add(topBaza);
 
+            // Bare-edged 8mm Tempered Glass
             const glassH = panelH - bazaH * 2 + 0.004;
-            const glass = new THREE.Mesh(
-                new THREE.BoxGeometry(panelW - 0.004, glassH, GLASS_THICK),
+            const glassMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(panelW - 0.002, glassH, GLASS_THICK),
                 createGlassMaterialArray(isShortSide)
             );
-            glass.position.set(panelW / 2, panelH / 2, 0);
-            panel.add(glass);
+            glassMesh.position.set(panelW / 2, panelH / 2, 0);
+            panel.add(glassMesh);
 
-            const bareEdge = new THREE.Mesh(new THREE.BoxGeometry(0.003, glassH, GLASS_THICK + 0.001), matGlassEdge);
-            bareEdge.position.set(0.002, panelH / 2, 0);
-            panel.add(bareEdge);
-
-            if (hasRightCita) {
+            // Single-sided Inter-Panel Strip (only on one panel; opposing glass edge stays bare)
+            if (hasRightStrip) {
                 const stripMat = activeCitaMatType === 'aluminum' ? matThinAluCita : matPlasticCita;
-                const strip = new THREE.Mesh(new THREE.BoxGeometry(0.011, glassH, 0.014), stripMat);
+                const strip = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.010, glassH, 0.013),
+                    stripMat
+                );
                 strip.position.set(panelW - 0.001, panelH / 2, 0);
                 panel.add(strip);
                 citaStripMeshes.push(strip);
 
-                // Subtle, front-visible indoor water seepage along the Çıtalı joint in bad weather
-                const leakGroup = new THREE.Group();
-                leakGroup.visible = false;
-                const innerZ = isShortSide ? -0.015 : 0.015;
-
-                // Thin vertical damp water trickle film along the inner joint
-                const trickleGeo = new THREE.BoxGeometry(0.0045, glassH * 0.88, 0.0025);
-                const trickle = new THREE.Mesh(trickleGeo, matRainDrop);
-                trickle.position.set(panelW - 0.003, panelH * 0.48, innerZ - (isShortSide ? -0.002 : 0.002));
-                trickle.userData.isStatic = true;
-                leakGroup.add(trickle);
-
-                // Descending glistening water droplets on the inside surface
-                for (let d = 0; d < 8; d++) {
-                    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.0065, 8, 8), matRainDrop);
-                    drop.scale.set(0.85, 2.2, 0.85);
-                    const xJitter = (d % 2 === 0 ? -0.004 : 0.004);
-                    drop.position.set(panelW + xJitter, bazaH + 0.12 + d * 0.16, innerZ);
-                    drop.userData.speed = 0.28 + (d % 3) * 0.09;
-                    leakGroup.add(drop);
-                }
-
-                // Small damp water accumulation bead at the bottom baza seam
-                const puddle = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.006, 0.018), matRainDrop);
-                puddle.position.set(panelW - 0.005, bazaH + 0.004, innerZ);
-                puddle.userData.isStatic = true;
-                leakGroup.add(puddle);
-
-                panel.add(leakGroup);
-                citaLeakGroups.push(leakGroup);
+                const zSign = isShortSide ? -1 : 1;
+                panel.add(createLeakDropGroup(panelW - 0.002, panelH, zSign));
             }
 
-            const rLeftX = Math.min(0.11, panelW * 0.22);
-            const rRightX = panelW - rLeftX;
-            [rLeftX, rRightX].forEach(rx => {
+            // Half-Size Dark Gray Rollers
+            const rollerOffsets = [0.085, panelW - 0.085];
+            rollerOffsets.forEach(rx => {
                 const botRoller = createRollerCarriage(false, true);
                 botRoller.position.set(rx, 0, 0);
                 panel.add(botRoller);
@@ -1409,223 +1455,202 @@
                 panel.add(topRoller);
             });
 
-            let leverPivot = null;
-            if (hasSimpleHandle) {
-                const hx = panelW - 0.036;
-                const cheapHandle = createCheapCitaliHandle();
-                if (isShortSide) {
-                    cheapHandle.root.position.set(hx, 0.62, -(GLASS_THICK / 2 + 0.006));
-                    cheapHandle.root.rotation.y = Math.PI;
-                } else {
-                    cheapHandle.root.position.set(hx, 0.62, GLASS_THICK / 2 + 0.006);
-                }
-                panel.add(cheapHandle.root);
-                leverPivot = cheapHandle.pivot;
+            // Optional Economical Glass-Mounted Handle (no lock rods)
+            let handlePivot = null;
+            if (hasHandle) {
+                const handleObj = createCheapCitaliHandle();
+                handlePivot = handleObj.pivot;
+                const zSign = isShortSide ? -1 : 1;
+                handleObj.root.position.set(panelW - 0.034, 0.62, zSign * (GLASS_THICK / 2 + 0.006));
+                if (isShortSide) handleObj.root.rotation.y = Math.PI;
+                panel.add(handleObj.root);
             }
 
-            return { group: panel, leverPivot };
+            return { group: panel, handlePivot };
         }
 
         // =========================================================================
-        // 7. SCENE BUILDERS (WITH LAZY-LOADING FOR FAST INITIAL STARTUP)
+        // 7. SCENE BUILDERS (ENVIRONMENT, ARCHITECTURE, PRO GOLD, ÇITALI, COMPARE)
         // =========================================================================
         function buildPanoramicEnvironment() {
-            const skyGeo = new THREE.SphereGeometry(42, 32, 18);
+            const skyGeo = new THREE.SphereGeometry(28, 32, 20);
+            const dayTex = createPanoramicBackdropTexture(false);
             skyDomeMat = new THREE.MeshBasicMaterial({
-                map: createPanoramicBackdropTexture(false),
+                map: dayTex,
                 side: THREE.BackSide,
                 depthWrite: false
             });
-            const dayDome = new THREE.Mesh(skyGeo, skyDomeMat);
-            dayDome.rotation.y = Math.PI * 0.15;
-            scene.add(dayDome);
+            const skyDome = new THREE.Mesh(skyGeo, skyDomeMat);
+            skyDome.position.y = 0.9;
+            scene.add(skyDome);
 
+            // Subtle neutral ground plane far below balcony
             studioFloorMat = new THREE.MeshStandardMaterial({
-                color: 0xb6c1ce,
+                color: 0xd4dce6,
                 roughness: 0.92,
-                metalness: 0.04
+                metalness: 0.02
             });
-            const floorDisc = new THREE.Mesh(new THREE.CircleGeometry(24, 48), studioFloorMat);
-            floorDisc.rotation.x = -Math.PI / 2;
-            floorDisc.position.y = -0.141;
-            floorDisc.receiveShadow = true;
-            scene.add(floorDisc);
-        }
-
-        function ensureWeatherAssets() {
-            if (weatherAssetsBuilt) return;
-            weatherAssetsBuilt = true;
-
-            stormSkyMat = new THREE.MeshBasicMaterial({
-                map: createPanoramicBackdropTexture(true),
-                side: THREE.BackSide,
-                transparent: true,
-                opacity: 0,
-                depthWrite: false
-            });
-            const stormDome = new THREE.Mesh(new THREE.SphereGeometry(41.2, 32, 18), stormSkyMat);
-            stormDome.rotation.y = Math.PI * 0.15;
-            scene.add(stormDome);
-
-            const count = 360;
-            rainPositions = new Float32Array(count * 6);
-            rainVelocities = new Float32Array(count);
-
-            for (let i = 0; i < count; i++) {
-                const rx = (Math.random() - 0.5) * 6.5;
-                const ry = Math.random() * 4.2 + 0.2;
-                const rz = -1.6 - Math.random() * 2.2;
-                rainVelocities[i] = 3.2 + Math.random() * 1.4;
-
-                const idx = i * 6;
-                rainPositions[idx] = rx;
-                rainPositions[idx + 1] = ry;
-                rainPositions[idx + 2] = rz;
-                rainPositions[idx + 3] = rx + 0.04;
-                rainPositions[idx + 4] = ry - 0.22;
-                rainPositions[idx + 5] = rz + 0.08;
-            }
-
-            const geo = new THREE.BufferGeometry();
-            geo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
-            const mat = new THREE.LineBasicMaterial({
-                color: 0xdbeafe,
-                transparent: true,
-                opacity: 0.52
-            });
-            rainLines = new THREE.LineSegments(geo, mat);
-            rainLines.visible = false;
-            scene.add(rainLines);
+            const ground = new THREE.Mesh(new THREE.CircleGeometry(26, 40), studioFloorMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = -0.02;
+            ground.receiveShadow = true;
+            scene.add(ground);
         }
 
         function buildSharedArchitecture() {
             sharedArchitectureGroup = new THREE.Group();
-
-            const matPlaster = new THREE.MeshStandardMaterial({
-                color: 0xf4f5f7,
+            const plasterMat = new THREE.MeshStandardMaterial({
+                color: 0xf1f3f6,
                 roughness: 0.88,
-                metalness: 0.02,
                 bumpMap: createPlasterBumpTexture(),
                 bumpScale: 0.004
             });
-            const matCoping = new THREE.MeshStandardMaterial({
-                color: 0xdfe4eb,
-                roughness: 0.38,
-                metalness: 0.08
+            const copingMat = new THREE.MeshStandardMaterial({
+                color: 0xe2e7ee,
+                roughness: 0.45,
+                metalness: 0.05
             });
-            const matSlab = new THREE.MeshStandardMaterial({
+            const floorMat = new THREE.MeshStandardMaterial({
                 map: createCeramicFloorTexture(),
                 roughness: 0.55,
                 metalness: 0.05
             });
-            const matSlabEdge = new THREE.MeshStandardMaterial({
-                color: 0x9aa4b2,
-                roughness: 0.85
-            });
 
-            const slabW = (X_CORNER - X_LEFT) + 0.36;
-            const slabD = (Z_BACK - Z_CORNER) + 0.36;
-            const slab = new THREE.Mesh(
-                new THREE.BoxGeometry(slabW, 0.14, slabD),
-                [matSlabEdge, matSlabEdge, matSlab, matSlabEdge, matSlabEdge, matSlabEdge]
-            );
-            slab.position.set((X_LEFT + X_CORNER) / 2, -0.07, (Z_CORNER + Z_BACK) / 2);
+            // Balcony Slab Floor
+            const slabW = (X_CORNER - X_LEFT) + 0.16;
+            const slabD = (Z_BACK - Z_CORNER) + 0.20;
+            const slab = new THREE.Mesh(new THREE.BoxGeometry(slabW, 0.14, slabD), floorMat);
+            slab.position.set((X_LEFT + X_CORNER) / 2, -0.07, (Z_CORNER + Z_BACK) / 2 + 0.05);
             slab.receiveShadow = true;
             sharedArchitectureGroup.add(slab);
 
-            const longParapetW = (X_CORNER - X_LEFT) + 0.18;
-            const longParapet = new THREE.Mesh(new THREE.BoxGeometry(longParapetW, PARAPET_H, 0.16), matPlaster);
-            longParapet.position.set((X_LEFT + X_CORNER) / 2 + 0.02, PARAPET_H / 2, Z_CORNER);
+            // Long Parapet Wall
+            const parapetT = 0.12;
+            const longParapetW = X_CORNER - X_LEFT + parapetT / 2;
+            const longParapet = new THREE.Mesh(
+                new THREE.BoxGeometry(longParapetW, PARAPET_H, parapetT),
+                plasterMat
+            );
+            longParapet.position.set(X_LEFT + longParapetW / 2 - 0.01, PARAPET_H / 2, Z_CORNER);
             longParapet.castShadow = true;
             longParapet.receiveShadow = true;
             sharedArchitectureGroup.add(longParapet);
 
-            const longCoping = new THREE.Mesh(new THREE.BoxGeometry(longParapetW + 0.04, COPING_H, 0.21), matCoping);
-            longCoping.position.set((X_LEFT + X_CORNER) / 2 + 0.02, PARAPET_H + COPING_H / 2, Z_CORNER);
+            // Long Coping Marble
+            const longCoping = new THREE.Mesh(
+                new THREE.BoxGeometry(longParapetW + 0.04, COPING_H, parapetT + 0.05),
+                copingMat
+            );
+            longCoping.position.set(X_LEFT + longParapetW / 2 - 0.01, PARAPET_H + COPING_H / 2, Z_CORNER);
             longCoping.receiveShadow = true;
             sharedArchitectureGroup.add(longCoping);
 
-            const shortParapetD = (Z_BACK - Z_CORNER) + 0.16;
-            const shortParapet = new THREE.Mesh(new THREE.BoxGeometry(0.16, PARAPET_H, shortParapetD), matPlaster);
-            shortParapet.position.set(X_CORNER, PARAPET_H / 2, (Z_CORNER + Z_BACK) / 2);
+            // Short Parapet Wall
+            const shortParapetD = Z_BACK - Z_CORNER + parapetT / 2;
+            const shortParapet = new THREE.Mesh(
+                new THREE.BoxGeometry(parapetT, PARAPET_H, shortParapetD),
+                plasterMat
+            );
+            shortParapet.position.set(X_CORNER, PARAPET_H / 2, Z_CORNER + shortParapetD / 2 - 0.01);
             shortParapet.castShadow = true;
             shortParapet.receiveShadow = true;
             sharedArchitectureGroup.add(shortParapet);
 
-            const shortCoping = new THREE.Mesh(new THREE.BoxGeometry(0.21, COPING_H, shortParapetD + 0.04), matCoping);
-            shortCoping.position.set(X_CORNER, PARAPET_H + COPING_H / 2, (Z_CORNER + Z_BACK) / 2);
+            // Short Coping Marble
+            const shortCoping = new THREE.Mesh(
+                new THREE.BoxGeometry(parapetT + 0.05, COPING_H, shortParapetD + 0.04),
+                copingMat
+            );
+            shortCoping.position.set(X_CORNER, PARAPET_H + COPING_H / 2, Z_CORNER + shortParapetD / 2 - 0.01);
             shortCoping.receiveShadow = true;
             sharedArchitectureGroup.add(shortCoping);
 
-            const brandMat = new THREE.MeshStandardMaterial({
+            // Usta Cam Balkon Branding Plaque (Interior face of Long Parapet)
+            const plaqueMat = new THREE.MeshStandardMaterial({
                 map: getBrandingTexture(),
                 roughness: 0.35,
-                metalness: 0.05
+                metalness: 0.08
             });
-            const brandPlaque = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.24), brandMat);
-            brandPlaque.position.set(-0.08, 0.48, Z_CORNER + 0.083);
-            sharedArchitectureGroup.add(brandPlaque);
+            const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.24, 0.012), plaqueMat);
+            plaque.position.set(-0.08, 0.48, Z_CORNER + parapetT / 2 + 0.008);
+            sharedArchitectureGroup.add(plaque);
 
             scene.add(sharedArchitectureGroup);
         }
 
-        function addRailBox(parent, w, h, d, x, y, z) {
-            const mesh = new THREE.Mesh(
-                new THREE.BoxGeometry(w, h, d),
-                isXRayEnabled ? matAluminumXray : matAluminum
+        function addRailFrameLShape(parent, railH, railD, botY, topY) {
+            const longLen = X_CORNER - X_LEFT + railD / 2;
+            const shortLen = Z_BACK - Z_CORNER + railD / 2;
+            const totalH = (topY + railH) - botY;
+
+            // Long Bottom & Top Rails
+            [botY + railH / 2, topY + railH / 2].forEach(ry => {
+                const rLong = new THREE.Mesh(new THREE.BoxGeometry(longLen, railH, railD), matAluminum);
+                rLong.position.set(X_LEFT + longLen / 2, ry, Z_CORNER);
+                rLong.castShadow = true;
+                parent.add(rLong);
+                railShellMeshes.push(rLong);
+
+                const rShort = new THREE.Mesh(new THREE.BoxGeometry(railD, railH, shortLen), matAluminum);
+                rShort.position.set(X_CORNER, ry, Z_CORNER + shortLen / 2);
+                rShort.castShadow = true;
+                parent.add(rShort);
+                railShellMeshes.push(rShort);
+            });
+
+            // Left Jamb (Flush with LONG_START_X — zero gap)
+            const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(JAMB_THICK, totalH, railD), matAluminum);
+            leftJamb.position.set(X_LEFT + JAMB_THICK / 2, botY + totalH / 2, Z_CORNER);
+            leftJamb.castShadow = true;
+            parent.add(leftJamb);
+
+            // 90° Corner Post
+            const cornerPost = new THREE.Mesh(
+                new THREE.BoxGeometry(CORNER_POST_W, totalH, CORNER_POST_W),
+                matAluminum
             );
-            mesh.position.set(x, y, z);
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
-            parent.add(mesh);
-            railShellMeshes.push(mesh);
-            return mesh;
+            cornerPost.position.set(X_CORNER, botY + totalH / 2, Z_CORNER);
+            cornerPost.castShadow = true;
+            parent.add(cornerPost);
+
+            // Short End Jamb (Flush with SHORT_START_Z — zero gap)
+            const shortJamb = new THREE.Mesh(new THREE.BoxGeometry(railD, totalH, JAMB_THICK), matAluminum);
+            shortJamb.position.set(X_CORNER, botY + totalH / 2, Z_BACK - JAMB_THICK / 2);
+            shortJamb.castShadow = true;
+            parent.add(shortJamb);
         }
 
         function buildProGoldSystem() {
             groupProGoldRoot = new THREE.Group();
+            addRailFrameLShape(groupProGoldRoot, RAIL_H, RAIL_D, BOTTOM_RAIL_Y, TOP_RAIL_Y);
 
-            const longRailLen = (X_CORNER - X_LEFT) + CORNER_POST_W / 2;
-            const longRailMidX = X_LEFT + longRailLen / 2;
-            addRailBox(groupProGoldRoot, longRailLen, RAIL_H, RAIL_D, longRailMidX, BOTTOM_RAIL_Y + RAIL_H / 2, Z_CORNER);
-            addRailBox(groupProGoldRoot, longRailLen, RAIL_H, RAIL_D, longRailMidX, TOP_RAIL_Y + RAIL_H / 2, Z_CORNER);
-
-            const shortRailLen = (Z_BACK - Z_CORNER) + CORNER_POST_W / 2;
-            const shortRailMidZ = Z_CORNER - CORNER_POST_W / 2 + shortRailLen / 2;
-            addRailBox(groupProGoldRoot, RAIL_D, RAIL_H, shortRailLen, X_CORNER, BOTTOM_RAIL_Y + RAIL_H / 2, shortRailMidZ);
-            addRailBox(groupProGoldRoot, RAIL_D, RAIL_H, shortRailLen, X_CORNER, TOP_RAIL_Y + RAIL_H / 2, shortRailMidZ);
-
-            const fullFrameH = (TOP_RAIL_Y + RAIL_H) - BOTTOM_RAIL_Y;
-            const frameMidY = BOTTOM_RAIL_Y + fullFrameH / 2;
-
-            const cornerPost = new THREE.Mesh(new THREE.BoxGeometry(CORNER_POST_W, fullFrameH, CORNER_POST_W), matAluminum);
-            cornerPost.position.set(X_CORNER, frameMidY, Z_CORNER);
-            cornerPost.castShadow = true;
-            groupProGoldRoot.add(cornerPost);
-
-            const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(JAMB_THICK, fullFrameH, RAIL_D), matAluminum);
-            leftJamb.position.set(X_LEFT + JAMB_THICK / 2, frameMidY, Z_CORNER);
-            groupProGoldRoot.add(leftJamb);
-
-            const shortEndJamb = new THREE.Mesh(new THREE.BoxGeometry(RAIL_D, fullFrameH, JAMB_THICK), matAluminum);
-            shortEndJamb.position.set(X_CORNER, frameMidY, Z_BACK - JAMB_THICK / 2);
-            groupProGoldRoot.add(shortEndJamb);
-
+            // 4 Long-Side Panels
             for (let i = 0; i < 4; i++) {
-                const p = buildProGoldPanel(LONG_PANEL_W, PANEL_H, i === 0, true, false);
-                p.group.position.set(LONG_CLOSED_X[i], PANEL_BOTTOM_Y, Z_CORNER);
-                groupProGoldRoot.add(p.group);
-                longPanels.push(p.group);
-                if (i === 0) handleLeverLong = p.leverPivot;
+                const built = buildProGoldPanel(LONG_PANEL_W, PANEL_H, {
+                    isShortSide: false,
+                    hasHandle: i === 0,
+                    hasLeftGasket: i > 0,
+                    hasRightGasket: i < 3
+                });
+                built.group.position.set(LONG_CLOSED_X[i], PANEL_BOTTOM_Y, Z_CORNER);
+                groupProGoldRoot.add(built.group);
+                longPanels.push(built.group);
+                if (i === 0) handleLeverLong = built.handlePivot;
             }
 
+            // 2 Short-Side Panels (Hinged at Z_BACK end, extending toward -Z, swinging inward -X)
             for (let i = 0; i < 2; i++) {
-                const p = buildProGoldPanel(SHORT_PANEL_W, PANEL_H, i === 0, true, true);
-                p.group.position.set(X_CORNER, PANEL_BOTTOM_Y, SHORT_CLOSED_Z[i]);
-                p.group.rotation.y = Math.PI / 2;
-                groupProGoldRoot.add(p.group);
-                shortPanels.push(p.group);
-                if (i === 0) handleLeverShort = p.leverPivot;
+                const built = buildProGoldPanel(SHORT_PANEL_W, PANEL_H, {
+                    isShortSide: true,
+                    hasHandle: i === 0,
+                    hasLeftGasket: i > 0,
+                    hasRightGasket: i < 1
+                });
+                built.group.position.set(X_CORNER, PANEL_BOTTOM_Y, SHORT_CLOSED_Z[i]);
+                built.group.rotation.y = Math.PI / 2;
+                groupProGoldRoot.add(built.group);
+                shortPanels.push(built.group);
+                if (i === 0) handleLeverShort = built.handlePivot;
             }
 
             scene.add(groupProGoldRoot);
@@ -1637,151 +1662,246 @@
 
             groupCitaliRoot = new THREE.Group();
             groupCitaliRoot.visible = false;
-
-            const longRailLen = (X_CORNER - X_LEFT) + 0.03;
-            const longRailMidX = X_LEFT + longRailLen / 2;
-            addRailBox(groupCitaliRoot, longRailLen, CITA_RAIL_H, CITA_RAIL_D, longRailMidX, BOTTOM_RAIL_Y + CITA_RAIL_H / 2, Z_CORNER);
-            addRailBox(groupCitaliRoot, longRailLen, CITA_RAIL_H, CITA_RAIL_D, longRailMidX, CITA_TOP_RAIL_Y + CITA_RAIL_H / 2, Z_CORNER);
-
-            const shortRailLen = (Z_BACK - Z_CORNER) + 0.03;
-            const shortRailMidZ = Z_CORNER - 0.015 + shortRailLen / 2;
-            addRailBox(groupCitaliRoot, CITA_RAIL_D, CITA_RAIL_H, shortRailLen, X_CORNER, BOTTOM_RAIL_Y + CITA_RAIL_H / 2, shortRailMidZ);
-            addRailBox(groupCitaliRoot, CITA_RAIL_D, CITA_RAIL_H, shortRailLen, X_CORNER, CITA_TOP_RAIL_Y + CITA_RAIL_H / 2, shortRailMidZ);
-
-            const fullH = (CITA_TOP_RAIL_Y + CITA_RAIL_H) - BOTTOM_RAIL_Y;
-            const midY = BOTTOM_RAIL_Y + fullH / 2;
-
-            const cPost = new THREE.Mesh(new THREE.BoxGeometry(CORNER_POST_W, fullH, CORNER_POST_W), matAluminum);
-            cPost.position.set(X_CORNER, midY, Z_CORNER);
-            groupCitaliRoot.add(cPost);
-
-            const lChan = new THREE.Mesh(new THREE.BoxGeometry(JAMB_THICK, fullH, CITA_RAIL_D), matAluminum);
-            lChan.position.set(X_LEFT + JAMB_THICK / 2, midY, Z_CORNER);
-            groupCitaliRoot.add(lChan);
-
-            const sChan = new THREE.Mesh(new THREE.BoxGeometry(CITA_RAIL_D, fullH, JAMB_THICK), matAluminum);
-            sChan.position.set(X_CORNER, midY, Z_BACK - JAMB_THICK / 2);
-            groupCitaliRoot.add(sChan);
+            addRailFrameLShape(groupCitaliRoot, CITA_RAIL_H, CITA_RAIL_D, BOTTOM_RAIL_Y, CITA_TOP_RAIL_Y);
 
             for (let i = 0; i < 4; i++) {
-                const p = buildCitaliPanel(LONG_PANEL_W, CITA_PANEL_H, i < 3, i === 0, false);
-                p.group.position.set(LONG_CLOSED_X[i], CITA_PANEL_BOTTOM_Y, Z_CORNER);
-                groupCitaliRoot.add(p.group);
-                citaliLongPanels.push(p.group);
-                if (i === 0) citaliHandleLeverLong = p.leverPivot;
+                const built = buildCitaliPanel(LONG_PANEL_W, CITA_PANEL_H, {
+                    isShortSide: false,
+                    hasHandle: i === 0,
+                    hasRightStrip: i < 3
+                });
+                built.group.position.set(LONG_CLOSED_X[i], CITA_PANEL_BOTTOM_Y, Z_CORNER);
+                groupCitaliRoot.add(built.group);
+                citaliLongPanels.push(built.group);
+                if (i === 0) citaliHandleLeverLong = built.handlePivot;
             }
 
             for (let i = 0; i < 2; i++) {
-                const p = buildCitaliPanel(SHORT_PANEL_W, CITA_PANEL_H, i === 0, i === 0, true);
-                p.group.position.set(X_CORNER, CITA_PANEL_BOTTOM_Y, SHORT_CLOSED_Z[i]);
-                p.group.rotation.y = Math.PI / 2;
-                groupCitaliRoot.add(p.group);
-                citaliShortPanels.push(p.group);
-                if (i === 0) citaliHandleLeverShort = p.leverPivot;
+                const built = buildCitaliPanel(SHORT_PANEL_W, CITA_PANEL_H, {
+                    isShortSide: true,
+                    hasHandle: i === 0,
+                    hasRightStrip: i < 1
+                });
+                built.group.position.set(X_CORNER, CITA_PANEL_BOTTOM_Y, SHORT_CLOSED_Z[i]);
+                built.group.rotation.y = Math.PI / 2;
+                groupCitaliRoot.add(built.group);
+                citaliShortPanels.push(built.group);
+                if (i === 0) citaliHandleLeverShort = built.handlePivot;
             }
 
             scene.add(groupCitaliRoot);
+            if (isXRayEnabled) setXRayMode(true);
             updateKinematics(openProgress);
         }
 
-        function ensureComparisonStage() {
+        function buildCompareUnitFrame(parent, startX, panelW, panelH, railH, railD) {
+            const innerW = panelW * 2 + PANEL_GAP;
+            const jambW = railH * 0.72;
+            const botY = CMP_RAIL_Y;
+            const panelBotY = botY + railH + 0.004;
+            const topY = panelBotY + panelH + 0.004;
+            const totalH = (topY + railH) - botY;
+            const outerW = innerW + jambW * 2;
+            const centerX = startX + innerW / 2;
+
+            // Parapet Base
+            const parapetMat = new THREE.MeshStandardMaterial({ color: 0xf1f3f6, roughness: 0.88 });
+            const copingMat = new THREE.MeshStandardMaterial({ color: 0xe2e7ee, roughness: 0.45 });
+            const parapet = new THREE.Mesh(new THREE.BoxGeometry(outerW + 0.04, CMP_PARAPET_H, 0.14), parapetMat);
+            parapet.position.set(centerX, CMP_PARAPET_H / 2, CMP_Z);
+            parapet.castShadow = true;
+            parapet.receiveShadow = true;
+            parent.add(parapet);
+
+            const coping = new THREE.Mesh(new THREE.BoxGeometry(outerW + 0.08, COPING_H, 0.18), copingMat);
+            coping.position.set(centerX, CMP_PARAPET_H + COPING_H / 2, CMP_Z);
+            parent.add(coping);
+
+            // Bottom & Top Rails
+            [botY + railH / 2, topY + railH / 2].forEach(ry => {
+                const rail = new THREE.Mesh(new THREE.BoxGeometry(outerW, railH, railD), matAluminum);
+                rail.position.set(centerX, ry, CMP_Z);
+                rail.castShadow = true;
+                parent.add(rail);
+                railShellMeshes.push(rail);
+            });
+
+            // Flush Left & Right Jambs (Zero gap)
+            const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(jambW, totalH, railD), matAluminum);
+            leftJamb.position.set(startX - jambW / 2, botY + totalH / 2, CMP_Z);
+            leftJamb.castShadow = true;
+            parent.add(leftJamb);
+
+            const rightJamb = new THREE.Mesh(new THREE.BoxGeometry(jambW, totalH, railD), matAluminum);
+            rightJamb.position.set(startX + innerW + jambW / 2, botY + totalH / 2, CMP_Z);
+            rightJamb.castShadow = true;
+            parent.add(rightJamb);
+
+            return { panelBotY, centerX };
+        }
+
+        function ensureCompareSystem() {
             if (compareBuilt) return;
             compareBuilt = true;
 
             groupCompareRoot = new THREE.Group();
             groupCompareRoot.visible = false;
 
-            const matPlaster = new THREE.MeshStandardMaterial({ color: 0xf4f5f7, roughness: 0.88 });
-            const matCoping = new THREE.MeshStandardMaterial({ color: 0xdfe4eb, roughness: 0.38 });
-
-            // ---- LEFT UNIT: STANDART ÇITALI SİSTEM (Zero outer frame gaps) ----
-            const leftJambW = 0.024;
-            const leftUnitW = CMP_PANEL_W * 2 + leftJambW * 2;
-            const leftCenterX = CMP_LEFT_START_X + CMP_PANEL_W;
-            const leftParapet = new THREE.Mesh(new THREE.BoxGeometry(leftUnitW + 0.04, CMP_PARAPET_H, 0.16), matPlaster);
-            leftParapet.position.set(leftCenterX, CMP_PARAPET_H / 2, CMP_Z);
-            leftParapet.castShadow = true;
-            groupCompareRoot.add(leftParapet);
-
-            const leftCoping = new THREE.Mesh(new THREE.BoxGeometry(leftUnitW + 0.08, COPING_H, 0.20), matCoping);
-            leftCoping.position.set(leftCenterX, CMP_PARAPET_H + COPING_H / 2, CMP_Z);
-            groupCompareRoot.add(leftCoping);
-
-            const leftBotY = CMP_RAIL_Y + CITA_RAIL_H + 0.004;
-            const leftTopY = leftBotY + CMP_PANEL_H + 0.004;
-            addRailBox(groupCompareRoot, leftUnitW, CITA_RAIL_H, CITA_RAIL_D, leftCenterX, CMP_RAIL_Y + CITA_RAIL_H / 2, CMP_Z);
-            addRailBox(groupCompareRoot, leftUnitW, CITA_RAIL_H, CITA_RAIL_D, leftCenterX, leftTopY + CITA_RAIL_H / 2, CMP_Z);
-
-            const leftFullH = (leftTopY + CITA_RAIL_H) - CMP_RAIL_Y;
-            [CMP_LEFT_START_X - leftJambW / 2, CMP_LEFT_START_X + CMP_PANEL_W * 2 + leftJambW / 2].forEach(jx => {
-                const j = new THREE.Mesh(new THREE.BoxGeometry(leftJambW, leftFullH, CITA_RAIL_D), matAluminum);
-                j.position.set(jx, CMP_RAIL_Y + leftFullH / 2, CMP_Z);
-                groupCompareRoot.add(j);
-            });
-
+            // Left Unit: Standart Çıtalı
+            const leftFrame = buildCompareUnitFrame(
+                groupCompareRoot, CMP_LEFT_START_X, CMP_PANEL_W, CMP_PANEL_H, CITA_RAIL_H, CITA_RAIL_D
+            );
             for (let i = 0; i < 2; i++) {
-                const p = buildCitaliPanel(CMP_PANEL_W - 0.001, CMP_PANEL_H, i === 0, i === 0, false);
-                p.group.position.set(CMP_LEFT_START_X + i * CMP_PANEL_W, leftBotY, CMP_Z);
-                groupCompareRoot.add(p.group);
-                cmpLeftPanels.push(p.group);
-                if (i === 0) cmpLeftHandle = p.leverPivot;
+                const built = buildCitaliPanel(CMP_PANEL_W, CMP_PANEL_H, {
+                    isShortSide: false,
+                    hasHandle: i === 0,
+                    hasRightStrip: i === 0
+                });
+                built.group.position.set(CMP_LEFT_START_X + i * (CMP_PANEL_W + PANEL_GAP), leftFrame.panelBotY, CMP_Z);
+                groupCompareRoot.add(built.group);
+                cmpLeftPanels.push(built.group);
+                if (i === 0) cmpLeftHandle = built.handlePivot;
             }
 
-            // ---- RIGHT UNIT: USTA CAM BALKON PRO GOLD KASETLİ (Zero outer frame gaps) ----
-            const rightJambW = 0.036;
-            const rightUnitW = CMP_PANEL_W * 2 + rightJambW * 2;
-            const rightCenterX = CMP_RIGHT_START_X + CMP_PANEL_W;
-            const rightParapet = new THREE.Mesh(new THREE.BoxGeometry(rightUnitW + 0.04, CMP_PARAPET_H, 0.16), matPlaster);
-            rightParapet.position.set(rightCenterX, CMP_PARAPET_H / 2, CMP_Z);
-            rightParapet.castShadow = true;
-            groupCompareRoot.add(rightParapet);
+            // Right Unit: Usta Cam Balkon PRO GOLD
+            const rightFrame = buildCompareUnitFrame(
+                groupCompareRoot, CMP_RIGHT_START_X, CMP_PANEL_W, CMP_PANEL_H, RAIL_H, RAIL_D
+            );
+            for (let i = 0; i < 2; i++) {
+                const built = buildProGoldPanel(CMP_PANEL_W, CMP_PANEL_H, {
+                    isShortSide: false,
+                    hasHandle: i === 0,
+                    hasLeftGasket: i > 0,
+                    hasRightGasket: i < 1
+                });
+                built.group.position.set(CMP_RIGHT_START_X + i * (CMP_PANEL_W + PANEL_GAP), rightFrame.panelBotY, CMP_Z);
+                groupCompareRoot.add(built.group);
+                cmpRightPanels.push(built.group);
+                if (i === 0) cmpRightHandle = built.handlePivot;
+            }
 
-            const rightCoping = new THREE.Mesh(new THREE.BoxGeometry(rightUnitW + 0.08, COPING_H, 0.21), matCoping);
-            rightCoping.position.set(rightCenterX, CMP_PARAPET_H + COPING_H / 2, CMP_Z);
-            groupCompareRoot.add(rightCoping);
-
+            // Usta Cam Balkon Branding Plaque on Right Parapet
             const plaque = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.84, 0.21),
+                new THREE.BoxGeometry(0.84, 0.21, 0.012),
                 new THREE.MeshStandardMaterial({ map: getBrandingTexture(), roughness: 0.35 })
             );
-            plaque.position.set(rightCenterX, 0.48, CMP_Z + 0.083);
+            plaque.position.set(rightFrame.centerX, 0.48, CMP_Z + 0.078);
             groupCompareRoot.add(plaque);
 
-            const rightBotY = CMP_RAIL_Y + RAIL_H + 0.004;
-            const rightTopY = rightBotY + CMP_PANEL_H + 0.004;
-            addRailBox(groupCompareRoot, rightUnitW, RAIL_H, RAIL_D, rightCenterX, CMP_RAIL_Y + RAIL_H / 2, CMP_Z);
-            addRailBox(groupCompareRoot, rightUnitW, RAIL_H, RAIL_D, rightCenterX, rightTopY + RAIL_H / 2, CMP_Z);
-
-            const rightFullH = (rightTopY + RAIL_H) - CMP_RAIL_Y;
-            [CMP_RIGHT_START_X - rightJambW / 2, CMP_RIGHT_START_X + CMP_PANEL_W * 2 + rightJambW / 2].forEach(jx => {
-                const j = new THREE.Mesh(new THREE.BoxGeometry(rightJambW, rightFullH, RAIL_D), matAluminum);
-                j.position.set(jx, CMP_RAIL_Y + rightFullH / 2, CMP_Z);
-                groupCompareRoot.add(j);
-            });
-
-            for (let i = 0; i < 2; i++) {
-                const p = buildProGoldPanel(CMP_PANEL_W - 0.002, CMP_PANEL_H, i === 0, true, false);
-                p.group.position.set(CMP_RIGHT_START_X + i * CMP_PANEL_W, rightBotY, CMP_Z);
-                groupCompareRoot.add(p.group);
-                cmpRightPanels.push(p.group);
-                if (i === 0) cmpRightHandle = p.leverPivot;
-            }
-
             scene.add(groupCompareRoot);
+            if (isXRayEnabled) setXRayMode(true);
             updateKinematics(openProgress);
         }
 
         // =========================================================================
-        // 8. KINEMATICS, WEATHER SIMULATION & CALLOUT PROJECTION
+        // 8. BAD WEATHER SIMULATION (LAZY INITIALIZED)
         // =========================================================================
-        function smoothstep(edge0, edge1, x) {
-            const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
-            return t * t * (3 - 2 * t);
+        function ensureWeatherAssets() {
+            if (weatherAssetsBuilt) return;
+            weatherAssetsBuilt = true;
+
+            // Storm Sky Sphere
+            const stormTex = createPanoramicBackdropTexture(true);
+            stormSkyMat = new THREE.MeshBasicMaterial({
+                map: stormTex,
+                side: THREE.BackSide,
+                transparent: true,
+                opacity: 0,
+                depthWrite: false
+            });
+            const stormDome = new THREE.Mesh(new THREE.SphereGeometry(27.5, 28, 16), stormSkyMat);
+            stormDome.position.y = 0.9;
+            scene.add(stormDome);
+
+            // Slanted Rain Streak Lines
+            const dropCount = 340;
+            rainPositions = new Float32Array(dropCount * 6);
+            rainVelocities = new Float32Array(dropCount);
+            for (let i = 0; i < dropCount; i++) {
+                const rx = (Math.random() - 0.5) * 6.5;
+                const ry = Math.random() * 4.2;
+                const rz = (Math.random() - 0.5) * 4.5 - 0.6;
+                rainPositions[i * 6 + 0] = rx;
+                rainPositions[i * 6 + 1] = ry;
+                rainPositions[i * 6 + 2] = rz;
+                rainPositions[i * 6 + 3] = rx - 0.05;
+                rainPositions[i * 6 + 4] = ry - 0.19;
+                rainPositions[i * 6 + 5] = rz + 0.03;
+                rainVelocities[i] = 3.8 + Math.random() * 2.2;
+            }
+            const rainGeo = new THREE.BufferGeometry();
+            rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+            const rainMat = new THREE.LineBasicMaterial({
+                color: 0xdbeafe,
+                transparent: true,
+                opacity: 0.45
+            });
+            rainLines = new THREE.LineSegments(rainGeo, rainMat);
+            rainLines.visible = false;
+            scene.add(rainLines);
+        }
+
+        function updateWeatherEffects(dt) {
+            const targetW = isBadWeather ? 1 : 0;
+            if (Math.abs(weatherBlend - targetW) > 0.002) {
+                weatherBlend += (targetW - weatherBlend) * Math.min(1, dt * 3.5);
+                if (stormSkyMat) stormSkyMat.opacity = weatherBlend;
+                if (hemiLight) hemiLight.intensity = THREE.MathUtils.lerp(1.15, 0.72, weatherBlend);
+                if (keyLight) keyLight.intensity = THREE.MathUtils.lerp(1.65, 0.78, weatherBlend);
+                if (studioFloorMat) {
+                    studioFloorMat.color.setHex(0xd4dce6).lerp(new THREE.Color(0x64748b), weatherBlend);
+                }
+            }
+
+            if (weatherBlend > 0.02) {
+                weatherTime += dt;
+                if (rainLines) {
+                    rainLines.visible = true;
+                    rainLines.material.opacity = 0.48 * weatherBlend;
+                    for (let i = 0; i < rainVelocities.length; i++) {
+                        const vy = rainVelocities[i] * dt;
+                        rainPositions[i * 6 + 1] -= vy;
+                        rainPositions[i * 6 + 4] -= vy;
+                        rainPositions[i * 6 + 0] -= vy * 0.16;
+                        rainPositions[i * 6 + 3] -= vy * 0.16;
+                        if (rainPositions[i * 6 + 1] < 0) {
+                            const rx = (Math.random() - 0.5) * 6.5;
+                            const ry = 3.8 + Math.random() * 0.8;
+                            const rz = (Math.random() - 0.5) * 4.5 - 0.6;
+                            rainPositions[i * 6 + 0] = rx;
+                            rainPositions[i * 6 + 1] = ry;
+                            rainPositions[i * 6 + 2] = rz;
+                            rainPositions[i * 6 + 3] = rx - 0.05;
+                            rainPositions[i * 6 + 4] = ry - 0.19;
+                            rainPositions[i * 6 + 5] = rz + 0.03;
+                        }
+                    }
+                    rainLines.geometry.attributes.position.needsUpdate = true;
+                }
+
+                // Animate subtle interior leak drops on Çıtalı system
+                const showLeaks = openProgress < 0.08 && weatherBlend > 0.25;
+                citaLeakGroups.forEach(g => {
+                    g.visible = showLeaks;
+                    if (showLeaks) {
+                        g.userData.drops.forEach(drop => {
+                            drop.position.y -= drop.userData.speed * dt;
+                            if (drop.position.y < 0.05) {
+                                drop.position.y = drop.userData.maxH;
+                            }
+                        });
+                    }
+                });
+            } else {
+                if (rainLines) rainLines.visible = false;
+                citaLeakGroups.forEach(g => { g.visible = false; });
+            }
         }
 
         function updateWeatherHUD() {
             const hud = document.getElementById('weather-hud');
             const body = document.getElementById('weather-hud-body');
+            if (!hud || !body) return;
             if (!isBadWeather) {
                 hud.classList.add('hidden');
                 return;
@@ -1790,393 +1910,338 @@
 
             if (activeSystem === 'citali') {
                 body.innerHTML = `
-                    <div class="col-span-2 rounded-xl bg-rose-500/15 border border-rose-400/30 p-2 flex items-center justify-between gap-2">
-                        <div>
-                            <span class="block font-bold text-rose-300">Çıtalı Sistem • İç Sıcaklık: ~11°C</span>
-                            <span class="text-slate-200 text-[10px]">Rüzgarla hafif esneme ve ara çıtadan ince su sızıntısı riski.</span>
-                        </div>
-                        <span class="text-rose-300 font-bold text-sm shrink-0">11°C</span>
+                    <div class="col-span-2 rounded-lg bg-rose-500/15 border border-rose-400/30 px-2 py-1 flex items-center justify-between">
+                        <span class="text-rose-200 font-semibold">Çıtalı Sistem • Rüzgar Esnemesi &amp; Sızıntı Riski</span>
+                        <span class="text-sky-200 font-bold shrink-0 ml-2">İç: ~11°C</span>
                     </div>`;
             } else if (activeSystem === 'progold') {
                 body.innerHTML = `
-                    <div class="col-span-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 p-2 flex items-center justify-between gap-2">
-                        <div>
-                            <span class="block font-bold text-emerald-300">Usta Cam Balkon PRO GOLD • İç Sıcaklık: ~18°C</span>
-                            <span class="text-slate-100 text-[10px]">Sıfır sallantı; karşılıklı EPDM conta suyu dışarıda tutar.</span>
-                        </div>
-                        <span class="text-emerald-300 font-bold text-sm shrink-0">18°C</span>
+                    <div class="col-span-2 rounded-lg bg-orange-500/15 border border-orange-400/35 px-2 py-1 flex items-center justify-between">
+                        <span class="text-orange-200 font-semibold">Usta PRO GOLD • Tam Sızdırmaz &amp; Sabit</span>
+                        <span class="text-amber-300 font-bold shrink-0 ml-2">İç: ~18°C</span>
                     </div>`;
             } else {
                 body.innerHTML = `
-                    <div class="rounded-xl bg-rose-500/15 border border-rose-400/30 p-1.5">
-                        <span class="block font-bold text-rose-300">Çıtalı: ~11°C</span>
-                        <span class="text-slate-200 text-[9.5px]">Hafif sallantı &amp; sızıntı riski</span>
+                    <div class="rounded-lg bg-rose-500/15 border border-rose-400/30 px-2 py-1">
+                        <div class="text-rose-200 font-bold">Çıtalı: ~11°C</div>
+                        <div class="text-[9px] text-slate-300">Hafif esneme &amp; sızıntı</div>
                     </div>
-                    <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/35 p-1.5">
-                        <span class="block font-bold text-emerald-300">Usta Cam Balkon: ~18°C</span>
-                        <span class="text-slate-100 text-[9.5px]">Sabit, kuru &amp; sıcak iç mekan</span>
+                    <div class="rounded-lg bg-orange-500/15 border border-orange-400/35 px-2 py-1">
+                        <div class="text-orange-200 font-bold">PRO GOLD: ~18°C</div>
+                        <div class="text-[9px] text-slate-200">Sabit, kuru &amp; yalıtımlı</div>
                     </div>`;
             }
         }
 
-        function updateWeatherEffects(dt) {
-            const targetW = isBadWeather ? 1 : 0;
-            if (weatherBlend === 0 && targetW === 0) return;
+        // =========================================================================
+        // 9. KINEMATICS ENGINE (FOLDING, CONTA POSE & WIND FLEX)
+        // =========================================================================
+        function applyPanelSequence(panels, closedCoords, stackCoords, p, isShortSide, handlePivot, isCitali = false) {
+            if (!panels.length) return;
+            const n = panels.length;
 
-            weatherBlend += (targetW - weatherBlend) * Math.min(1, dt * 4);
-            if (Math.abs(weatherBlend - targetW) < 0.002) weatherBlend = targetW;
-            weatherTime += dt;
-
-            if (stormSkyMat) stormSkyMat.opacity = weatherBlend;
-            if (hemiLight) hemiLight.intensity = THREE.MathUtils.lerp(1.15, 0.72, weatherBlend);
-            if (keyLight) keyLight.intensity = THREE.MathUtils.lerp(1.65, 0.85, weatherBlend);
-            if (fillLight) fillLight.intensity = THREE.MathUtils.lerp(0.65, 0.45, weatherBlend);
-
-            if (rainLines) {
-                rainLines.visible = weatherBlend > 0.05;
-                if (rainLines.visible) {
-                    const posAttr = rainLines.geometry.attributes.position;
-                    const count = rainVelocities.length;
-                    for (let i = 0; i < count; i++) {
-                        const idx = i * 6;
-                        const v = rainVelocities[i] * dt;
-                        rainPositions[idx + 1] -= v;
-                        rainPositions[idx + 4] -= v;
-                        rainPositions[idx] += v * 0.16;
-                        rainPositions[idx + 3] += v * 0.16;
-
-                        if (rainPositions[idx + 4] < 0.0) {
-                            const rx = (Math.random() - 0.5) * 6.5;
-                            const ry = 3.8 + Math.random() * 0.8;
-                            const rz = -1.2 - Math.random() * 2.2;
-                            rainPositions[idx] = rx;
-                            rainPositions[idx + 1] = ry;
-                            rainPositions[idx + 2] = rz;
-                            rainPositions[idx + 3] = rx + 0.04;
-                            rainPositions[idx + 4] = ry - 0.22;
-                            rainPositions[idx + 5] = rz + 0.08;
-                        }
-                    }
-                    posAttr.needsUpdate = true;
-                }
+            // Handle unlocks in first 12% of progress
+            if (handlePivot) {
+                const hProg = THREE.MathUtils.clamp(p / 0.12, 0, 1);
+                handlePivot.rotation.z = hProg * (Math.PI / 2);
             }
 
-            const showLeaks = isBadWeather && openProgress < 0.06;
-            citaLeakGroups.forEach(grp => {
-                grp.visible = showLeaks;
-                if (showLeaks) {
-                    grp.children.forEach(drop => {
-                        if (drop.userData.isStatic) return;
-                        drop.position.y -= drop.userData.speed * dt;
-                        if (drop.position.y < 0.08) drop.position.y = 1.38;
-                    });
+            const moveP = THREE.MathUtils.clamp((p - 0.10) / 0.90, 0, 1);
+            const slice = 1 / n;
+
+            // Subtle wind vibration on Çıtalı panels when closed in bad weather
+            const windFlex = (isCitali && weatherBlend > 0.05 && p < 0.05)
+                ? weatherBlend * (Math.sin(weatherTime * 11.5) * 0.011 + Math.sin(weatherTime * 19.2) * 0.005)
+                : 0;
+
+            for (let i = 0; i < n; i++) {
+                const localP = THREE.MathUtils.clamp((moveP - i * slice * 0.72) / (slice * 1.15), 0, 1);
+                const slideP = THREE.MathUtils.clamp(localP / 0.55, 0, 1);
+                const swingP = THREE.MathUtils.clamp((localP - 0.45) / 0.55, 0, 1);
+                const easeSlide = slideP * slideP * (3 - 2 * slideP);
+                const easeSwing = swingP * swingP * (3 - 2 * swingP);
+
+                const coord = THREE.MathUtils.lerp(closedCoords[i], stackCoords[i], easeSlide);
+                let swingAngle = easeSwing * (Math.PI * 0.485);
+
+                // Special Conta/Strip Inspection Pose (opens 2nd panel ~38° on long side)
+                if (!isShortSide && i === 1 && contaPoseBlend > 0.001 && p < 0.05) {
+                    swingAngle = Math.max(swingAngle, contaPoseBlend * 0.66);
                 }
-            });
+
+                // Add subtle wind vibration on Çıtalı panels
+                const panelWind = windFlex * (i % 2 === 0 ? 1 : -0.85);
+
+                if (isShortSide) {
+                    panels[i].position.z = coord;
+                    panels[i].position.x = X_CORNER + panelWind * 0.45;
+                    panels[i].rotation.y = Math.PI / 2 + swingAngle + panelWind * 0.65;
+                } else {
+                    panels[i].position.x = coord;
+                    panels[i].position.z = Z_CORNER + panelWind * 0.45;
+                    panels[i].rotation.y = -swingAngle + panelWind * 0.65;
+                }
+            }
         }
 
         function updateKinematics(p) {
-            const longP = (openMode === 'all' || openMode === 'long') ? p : 0;
-            const shortP = (openMode === 'all' || openMode === 'short') ? p : 0;
+            const longP = openMode === 'short' ? 0 : p;
+            const shortP = openMode === 'long' ? 0 : p;
 
-            const handleAngleLong = -smoothstep(0, 0.08, longP) * (Math.PI / 2);
-            const handleAngleShort = -smoothstep(0, 0.08, shortP) * (Math.PI / 2);
-            if (handleLeverLong) handleLeverLong.rotation.z = handleAngleLong;
-            if (handleLeverShort) handleLeverShort.rotation.z = -handleAngleShort;
-            if (citaliHandleLeverLong) citaliHandleLeverLong.rotation.z = handleAngleLong;
-            if (citaliHandleLeverShort) citaliHandleLeverShort.rotation.z = -handleAngleShort;
-            if (cmpLeftHandle) cmpLeftHandle.rotation.z = -smoothstep(0, 0.08, p) * (Math.PI / 2);
-            if (cmpRightHandle) cmpRightHandle.rotation.z = -smoothstep(0, 0.08, p) * (Math.PI / 2);
+            // 1. PRO GOLD L-Shape
+            if (groupProGoldRoot && groupProGoldRoot.visible) {
+                applyPanelSequence(longPanels, LONG_CLOSED_X, LONG_STACK_X, longP, false, handleLeverLong, false);
+                applyPanelSequence(shortPanels, SHORT_CLOSED_Z, SHORT_STACK_Z, shortP, true, handleLeverShort, false);
+            }
 
-            // Realistic gusty wind vibration on Çıtalı panels (visible even from front view, subtle & non-exaggerated)
-            const gustEnv = 0.55 + 0.45 * Math.sin(weatherTime * 2.1);
-            const windActive = (weatherBlend > 0.1 && p < 0.05) ? weatherBlend * gustEnv : 0;
-            const windRattleY = windActive * (Math.sin(weatherTime * 19) * 0.015 + Math.sin(weatherTime * 31) * 0.006);
-            const windShakeX = windActive * Math.sin(weatherTime * 23) * 0.0038;
-            const windFlexZ = windActive * Math.sin(weatherTime * 17) * 0.0075;
+            // 2. Standart Çıtalı L-Shape
+            if (groupCitaliRoot && groupCitaliRoot.visible) {
+                applyPanelSequence(citaliLongPanels, LONG_CLOSED_X, LONG_STACK_X, longP, false, citaliHandleLeverLong, true);
+                applyPanelSequence(citaliShortPanels, SHORT_CLOSED_Z, SHORT_STACK_Z, shortP, true, citaliHandleLeverShort, true);
+            }
 
-            const applyLongSet = (panelArr, isCitaliSet) => {
-                for (let i = 0; i < panelArr.length; i++) {
-                    const startT = 0.08 + i * 0.21;
-                    const midT = startT + 0.11;
-                    const endT = startT + 0.21;
+            // 3. Side-by-Side Comparison Stage
+            if (groupCompareRoot && groupCompareRoot.visible) {
+                const leftClosed = [CMP_LEFT_START_X, CMP_LEFT_START_X + CMP_PANEL_W + PANEL_GAP];
+                const leftStack = [CMP_LEFT_START_X, CMP_LEFT_START_X + STACK_STEP];
+                const rightClosed = [CMP_RIGHT_START_X, CMP_RIGHT_START_X + CMP_PANEL_W + PANEL_GAP];
+                const rightStack = [CMP_RIGHT_START_X, CMP_RIGHT_START_X + STACK_STEP];
 
-                    const slideT = smoothstep(startT, midT, longP);
-                    const swingT = smoothstep(midT, endT, longP);
-
-                    let posX = THREE.MathUtils.lerp(LONG_CLOSED_X[i], LONG_STACK_X[i], slideT);
-                    let posZ = Z_CORNER;
-                    let rotY = -swingT * (Math.PI * 0.48);
-
-                    if (contaPoseBlend > 0.001 && i === 1 && p < 0.02) {
-                        rotY = THREE.MathUtils.lerp(rotY, -0.66, contaPoseBlend);
+                const updateCmpPair = (panels, closedArr, stackArr, handlePivot, isCitali) => {
+                    if (handlePivot) {
+                        handlePivot.rotation.z = THREE.MathUtils.clamp(p / 0.12, 0, 1) * (Math.PI / 2);
                     }
-                    if (isCitaliSet && windActive > 0) {
-                        const phase = i % 2 === 0 ? 1 : -0.85;
-                        rotY += windRattleY * phase;
-                        posX += windShakeX * phase;
-                        posZ += windFlexZ * phase;
+                    const moveP = THREE.MathUtils.clamp((p - 0.10) / 0.90, 0, 1);
+                    const windFlex = (isCitali && weatherBlend > 0.05 && p < 0.05)
+                        ? weatherBlend * (Math.sin(weatherTime * 11.5) * 0.011 + Math.sin(weatherTime * 19.2) * 0.005)
+                        : 0;
+
+                    for (let i = 0; i < 2; i++) {
+                        const localP = THREE.MathUtils.clamp((moveP - i * 0.35) / 0.65, 0, 1);
+                        const slideP = THREE.MathUtils.clamp(localP / 0.55, 0, 1);
+                        const swingP = THREE.MathUtils.clamp((localP - 0.45) / 0.55, 0, 1);
+                        const coord = THREE.MathUtils.lerp(closedArr[i], stackArr[i], slideP * slideP * (3 - 2 * slideP));
+                        let angle = swingP * swingP * (3 - 2 * swingP) * (Math.PI * 0.48);
+
+                        if (i === 0 && contaPoseBlend > 0.001 && p < 0.05) {
+                            angle = Math.max(angle, contaPoseBlend * 0.62);
+                        }
+                        const pw = windFlex * (i === 0 ? 1 : -0.85);
+                        panels[i].position.x = coord;
+                        panels[i].position.z = CMP_Z + pw * 0.45;
+                        panels[i].rotation.y = -angle + pw * 0.65;
                     }
+                };
 
-                    panelArr[i].position.x = posX;
-                    panelArr[i].position.z = posZ;
-                    panelArr[i].rotation.y = rotY;
-                }
-            };
-            applyLongSet(longPanels, false);
-            applyLongSet(citaliLongPanels, true);
+                updateCmpPair(cmpLeftPanels, leftClosed, leftStack, cmpLeftHandle, true);
+                updateCmpPair(cmpRightPanels, rightClosed, rightStack, cmpRightHandle, false);
+            }
 
-            const applyShortSet = (panelArr, isCitaliSet) => {
-                for (let i = 0; i < panelArr.length; i++) {
-                    const startT = 0.10 + i * 0.36;
-                    const midT = startT + 0.16;
-                    const endT = startT + 0.34;
-
-                    const slideT = smoothstep(startT, midT, shortP);
-                    const swingT = smoothstep(midT, endT, shortP);
-
-                    let posX = X_CORNER;
-                    let posZ = THREE.MathUtils.lerp(SHORT_CLOSED_Z[i], SHORT_STACK_Z[i], slideT);
-                    let rotY = Math.PI / 2 + swingT * (Math.PI * 0.48);
-
-                    if (isCitaliSet && windActive > 0) {
-                        const phase = i % 2 === 0 ? 1 : -0.85;
-                        rotY += windRattleY * phase;
-                        posX += windFlexZ * phase;
-                        posZ += windShakeX * phase;
-                    }
-
-                    panelArr[i].position.x = posX;
-                    panelArr[i].position.z = posZ;
-                    panelArr[i].rotation.y = rotY;
-                }
-            };
-            applyShortSet(shortPanels, false);
-            applyShortSet(citaliShortPanels, true);
-
-            const applyCompareSet = (panelArr, startX, isCitaliSet) => {
-                for (let i = 0; i < panelArr.length; i++) {
-                    const startT = 0.08 + i * 0.38;
-                    const midT = startT + 0.16;
-                    const endT = startT + 0.36;
-
-                    const slideT = smoothstep(startT, midT, p);
-                    const swingT = smoothstep(midT, endT, p);
-
-                    const closedX = startX + i * CMP_PANEL_W;
-                    const stackX = startX + i * STACK_STEP;
-                    let posX = THREE.MathUtils.lerp(closedX, stackX, slideT);
-                    let posZ = CMP_Z;
-                    let rotY = -swingT * (Math.PI * 0.48);
-
-                    if (contaPoseBlend > 0.001 && i === 0 && p < 0.02) {
-                        rotY = THREE.MathUtils.lerp(rotY, -0.58, contaPoseBlend);
-                    }
-                    if (isCitaliSet && windActive > 0) {
-                        const phase = i === 0 ? 1 : -0.85;
-                        rotY += windRattleY * phase;
-                        posX += windShakeX * phase;
-                        posZ += windFlexZ * phase;
-                    }
-
-                    panelArr[i].position.x = posX;
-                    panelArr[i].position.z = posZ;
-                    panelArr[i].rotation.y = rotY;
-                }
-            };
-            applyCompareSet(cmpLeftPanels, CMP_LEFT_START_X, true);
-            applyCompareSet(cmpRightPanels, CMP_RIGHT_START_X, false);
-
-            const pct = Math.round(p * 100);
-            document.getElementById('percent-label').textContent = `${pct}%`;
+            // Update Slider Stage Label & Percent
+            const pctEl = document.getElementById('percent-label');
             const stageEl = document.getElementById('stage-label');
-            if (isContaPose && p < 0.02) {
-                stageEl.textContent = activeSystem === 'citali'
-                    ? 'Ara Çıta İnceleme • Tek Yönlü Çıta & Açık Cam'
-                    : activeSystem === 'compare'
-                        ? 'Karşılaştırma • Çıta vs Karşılıklı EPDM Conta'
+            if (pctEl) pctEl.textContent = `${Math.round(p * 100)}%`;
+            if (stageEl) {
+                if (isContaPose && p < 0.02) {
+                    stageEl.textContent = activeSystem === 'citali'
+                        ? 'Çıta İnceleme • Tek Taraflı Birleşim'
                         : 'Conta İnceleme • Karşılıklı EPDM Görünümü';
-            } else if (pct === 0) {
-                stageEl.textContent = activeSystem === 'compare'
-                    ? '1:1 Karşılaştırma • Kapalı'
-                    : (openMode === 'long' ? 'Uzun Kenar' : openMode === 'short' ? 'Kısa Kenar' : 'Çift Kenar') + ' • Kapalı & Kilitli';
-            } else if (pct < 95) {
-                stageEl.textContent = activeSystem === 'compare' ? '1:1 Karşılaştırma • Senkron Katlanıyor' : 'Çift Kenar • Katlanıyor';
-            } else {
-                stageEl.textContent = activeSystem === 'compare' ? '1:1 Karşılaştırma • Tam Açık' : 'Tam Açık & Toplanmış';
+                } else {
+                    const prefix = activeSystem === 'compare'
+                        ? 'Senkron'
+                        : (openMode === 'long' ? 'Uzun Kenar' : openMode === 'short' ? 'Kısa Kenar' : 'Çift Kenar');
+                    if (p <= 0.01) stageEl.textContent = `${prefix} • Kapalı & Kilitli`;
+                    else if (p < 0.14) stageEl.textContent = `${prefix} • Kilit Açılıyor`;
+                    else if (p < 0.96) stageEl.textContent = `${prefix} • Katlanıyor`;
+                    else stageEl.textContent = `${prefix} • Tam Açık`;
+                }
             }
-        }
-
-        function projectToScreen(vec3) {
-            const v = vec3.clone().project(camera);
-            return {
-                x: (v.x * 0.5 + 0.5) * window.innerWidth,
-                y: (-v.y * 0.5 + 0.5) * window.innerHeight,
-                visible: v.z < 1.0
-            };
-        }
-
-        function updateCalloutOverlay() {
-            const leftBadge = document.getElementById('cmp-label-left');
-            const rightBadge = document.getElementById('cmp-label-right');
-            if (activeSystem === 'compare') {
-                const lp = projectToScreen(new THREE.Vector3(CMP_LEFT_START_X + CMP_PANEL_W, 2.52, CMP_Z));
-                const rp = projectToScreen(new THREE.Vector3(CMP_RIGHT_START_X + CMP_PANEL_W, 2.52, CMP_Z));
-                leftBadge.classList.toggle('hidden', !lp.visible);
-                rightBadge.classList.toggle('hidden', !rp.visible);
-                leftBadge.style.left = `${lp.x}px`;
-                leftBadge.style.top = `${lp.y}px`;
-                rightBadge.style.left = `${rp.x}px`;
-                rightBadge.style.top = `${rp.y}px`;
-            } else {
-                leftBadge.classList.add('hidden');
-                rightBadge.classList.add('hidden');
-            }
-
-            const svg = document.getElementById('callout-svg');
-            const card = document.getElementById('callout-card');
-            if (!activeCalloutKey || activeSystem === 'compare') {
-                svg.classList.add('hidden');
-                card.classList.add('callout-hidden');
-                return;
-            }
-
-            const dict = activeSystem === 'citali' ? CALLOUTS_CITALI : CALLOUTS_PROGOLD;
-            const info = dict[activeCalloutKey];
-            if (!info) return;
-
-            const pt = projectToScreen(info.anchor());
-            if (!pt.visible) {
-                svg.classList.add('hidden');
-                return;
-            }
-
-            svg.classList.remove('hidden');
-            card.classList.remove('callout-hidden');
-
-            const isMobile = window.innerWidth < 640;
-            const cardW = card.offsetWidth || 300;
-            const cardH = card.offsetHeight || 110;
-
-            let cardX, cardY;
-            if (isMobile) {
-                cardX = (window.innerWidth - cardW) / 2;
-                // Keep cleanly below the slim top bar without overlapping the 3D balcony
-                cardY = isBadWeather ? 156 : 84;
-            } else {
-                cardX = Math.min(window.innerWidth - cardW - 24, Math.max(255, pt.x + 48));
-                cardY = Math.min(window.innerHeight - cardH - 190, Math.max(82, pt.y - cardH / 2));
-            }
-            card.style.left = `${cardX}px`;
-            card.style.top = `${cardY}px`;
-
-            const lineEndX = cardX + cardW * 0.5;
-            const lineEndY = isMobile ? (cardY + cardH) : (cardY + cardH * 0.5);
-
-            document.getElementById('callout-dot-outer').setAttribute('cx', pt.x);
-            document.getElementById('callout-dot-outer').setAttribute('cy', pt.y);
-            document.getElementById('callout-dot-inner').setAttribute('cx', pt.x);
-            document.getElementById('callout-dot-inner').setAttribute('cy', pt.y);
-            document.getElementById('callout-pulse').setAttribute('cx', pt.x);
-            document.getElementById('callout-pulse').setAttribute('cy', pt.y);
-
-            const line = document.getElementById('callout-line');
-            line.setAttribute('x1', pt.x);
-            line.setAttribute('y1', pt.y);
-            line.setAttribute('x2', lineEndX);
-            line.setAttribute('y2', lineEndY);
         }
 
         // =========================================================================
-        // 9. RESPONSIVE CAMERA PRESETS & SYSTEM SWITCHING
+        // 10. CAMERA PRESETS, CALLOUTS, SYSTEM SWITCHER & UI EVENTS
         // =========================================================================
-        function isPortraitMobile() {
-            return window.innerWidth < 680 || (window.innerHeight / window.innerWidth) > 1.15;
-        }
-
         function getCameraPreset(key) {
-            const mob = isPortraitMobile();
+            const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+            const mobFactor = aspect < 0.85 ? THREE.MathUtils.clamp(0.95 / aspect, 1.18, 1.85) : 1.0;
 
             if (activeSystem === 'compare') {
-                const distMul = mob ? 1.62 : 1.0;
-                const yShift = mob ? 0.06 : 0.0;
-                if (key === 'handle') {
-                    return {
-                        pos: new THREE.Vector3(0.0, 1.54 + yShift, 2.55 * distMul),
-                        target: new THREE.Vector3(0.0, 1.50 + yShift, CMP_Z)
-                    };
-                }
-                if (key === 'rollers') {
-                    return {
-                        pos: new THREE.Vector3(0.0, 1.06 + yShift, 2.20 * distMul),
-                        target: new THREE.Vector3(0.0, 0.96 + yShift, CMP_Z)
-                    };
-                }
-                if (key === 'seal') {
-                    return {
-                        pos: new THREE.Vector3(0.0, 1.60 + yShift, 2.35 * distMul),
-                        target: new THREE.Vector3(0.0, 1.56 + yShift, CMP_Z)
-                    };
-                }
-                return {
-                    pos: new THREE.Vector3(0.0, 1.62 + yShift, 3.65 * distMul),
-                    target: new THREE.Vector3(0.0, 1.44 + yShift, CMP_Z)
+                const map = {
+                    overview: {
+                        pos: new THREE.Vector3(0.0, 1.72, 3.65 * mobFactor),
+                        target: new THREE.Vector3(0.0, 1.48, 0.0)
+                    },
+                    handle: {
+                        pos: new THREE.Vector3(0.0, 1.56, 2.05 * mobFactor),
+                        target: new THREE.Vector3(0.0, 1.50, 0.0)
+                    },
+                    rollers: {
+                        pos: new THREE.Vector3(0.0, 1.05, 1.95 * mobFactor),
+                        target: new THREE.Vector3(0.0, 0.94, 0.0)
+                    },
+                    seal: {
+                        pos: new THREE.Vector3(0.0, 1.66, 2.35 * mobFactor),
+                        target: new THREE.Vector3(0.0, 1.56, 0.12)
+                    }
                 };
+                return map[key] || map.overview;
             }
 
-            const distMul = mob ? 1.52 : 1.0;
-            const yShift = mob ? 0.04 : 0.0;
-
-            if (key === 'handle') {
-                const hx = LONG_CLOSED_X[0] + LONG_PANEL_W - 0.02;
-                return {
-                    pos: new THREE.Vector3(hx + 0.12, 1.56 + yShift, Z_CORNER + 1.15 * distMul),
-                    target: new THREE.Vector3(hx, 1.52 + yShift, Z_CORNER)
-                };
-            }
-            if (key === 'rollers') {
-                const rx = LONG_CLOSED_X[1] + 0.15;
-                return {
-                    pos: new THREE.Vector3(rx + 0.18, 1.04 + yShift, Z_CORNER + 1.02 * distMul),
-                    target: new THREE.Vector3(rx, 0.96 + yShift, Z_CORNER)
-                };
-            }
-            if (key === 'seal') {
-                const openEdgeX = LONG_CLOSED_X[1] + LONG_PANEL_W * Math.cos(-0.66);
-                const openEdgeZ = Z_CORNER - LONG_PANEL_W * Math.sin(-0.66);
-                return {
-                    pos: new THREE.Vector3(openEdgeX + 0.38, 1.72 + yShift, openEdgeZ + 0.96 * distMul),
-                    target: new THREE.Vector3(openEdgeX + 0.04, 1.68 + yShift, openEdgeZ - 0.04)
-                };
-            }
-            return {
-                pos: new THREE.Vector3(-1.35 * distMul, 1.98 + yShift, 3.30 * distMul),
-                target: new THREE.Vector3(0.05, 1.38 + yShift, 0.0)
+            const map = {
+                overview: {
+                    pos: new THREE.Vector3(-0.35 * mobFactor, 2.10, 3.35 * mobFactor),
+                    target: new THREE.Vector3(0.08, 1.48, -0.18)
+                },
+                handle: {
+                    pos: new THREE.Vector3(LONG_CLOSED_X[0] + LONG_PANEL_W + 0.18, PANEL_BOTTOM_Y + 0.65, Z_CORNER + 1.05 * mobFactor),
+                    target: new THREE.Vector3(LONG_CLOSED_X[0] + LONG_PANEL_W - 0.02, PANEL_BOTTOM_Y + 0.62, Z_CORNER)
+                },
+                rollers: {
+                    pos: new THREE.Vector3(LONG_CLOSED_X[1] + 0.25, PANEL_BOTTOM_Y + 0.14, Z_CORNER + 0.92 * mobFactor),
+                    target: new THREE.Vector3(LONG_CLOSED_X[1] + 0.16, PANEL_BOTTOM_Y - 0.02, Z_CORNER)
+                },
+                seal: {
+                    pos: new THREE.Vector3(LONG_CLOSED_X[2] + 0.16, PANEL_BOTTOM_Y + 0.84, Z_CORNER + 1.08 * mobFactor),
+                    target: new THREE.Vector3(LONG_CLOSED_X[2] - 0.04, PANEL_BOTTOM_Y + 0.78, Z_CORNER + 0.16)
+                }
             };
+            return map[key] || map.overview;
+        }
+
+        function animateCameraTo(pos, target) {
+            camTransition = {
+                fromPos: camera.position.clone(),
+                fromTarget: controls.target.clone(),
+                toPos: pos.clone(),
+                toTarget: target.clone(),
+                t: 0
+            };
+        }
+
+        function stepCameraZoom(scaleFactor) {
+            camTransition = null;
+            const offset = camera.position.clone().sub(controls.target);
+            const newDist = THREE.MathUtils.clamp(offset.length() * scaleFactor, controls.minDistance, controls.maxDistance);
+            offset.setLength(newDist);
+            camera.position.copy(controls.target).add(offset);
+            controls.update();
         }
 
         function setXRayMode(enabled) {
             isXRayEnabled = enabled;
-            document.getElementById('toggle-xray').checked = enabled;
-            railShellMeshes.forEach(m => {
-                m.material = enabled ? matAluminumXray : matAluminum;
+            const toggle = document.getElementById('toggle-xray');
+            if (toggle) toggle.checked = enabled;
+            const mat = enabled ? matAluminumXray : matAluminum;
+            railShellMeshes.forEach(m => { m.material = mat; });
+        }
+
+        function setGlassTint(tint) {
+            document.querySelectorAll('.tint-btn').forEach(b => {
+                const active = b.dataset.tint === tint;
+                b.classList.toggle('bg-orange-500', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('font-semibold', active);
+                b.classList.toggle('bg-white/10', !active);
+                b.classList.toggle('text-slate-200', !active);
             });
-            lockRodMeshes.forEach(r => {
-                r.visible = enabled;
+
+            if (tint === 'smoked') {
+                // Interior view: subtle dark tint, outside stays clearly visible
+                matGlassInside.color.setHex(0x28303b);
+                matGlassInside.opacity = 0.42;
+                matGlassInside.metalness = 0.06;
+                matGlassInside.roughness = 0.06;
+                matGlassInside.envMapIntensity = 0.9;
+
+                // Exterior view: dark reflective one-way smoked mirror (hides interior)
+                matGlassOutside.color.setHex(0x11161d);
+                matGlassOutside.opacity = 0.93;
+                matGlassOutside.metalness = 0.45;
+                matGlassOutside.roughness = 0.05;
+                matGlassOutside.envMapIntensity = 2.2;
+            } else {
+                matGlassInside.color.setHex(0xe6f2f5);
+                matGlassInside.opacity = 0.26;
+                matGlassInside.metalness = 0.04;
+                matGlassInside.roughness = 0.05;
+                matGlassInside.envMapIntensity = 1.0;
+
+                matGlassOutside.color.setHex(0xe6f2f5);
+                matGlassOutside.opacity = 0.28;
+                matGlassOutside.metalness = 0.06;
+                matGlassOutside.roughness = 0.05;
+                matGlassOutside.envMapIntensity = 1.1;
+            }
+            matGlassInside.needsUpdate = true;
+            matGlassOutside.needsUpdate = true;
+        }
+
+        function setProfileColor(colorKey) {
+            const palette = {
+                antrasit: { hex: 0x2e343d, rough: 0.72, metal: 0.22 },
+                bronz:    { hex: 0x5c4636, rough: 0.70, metal: 0.28 },
+                vizon:    { hex: 0x8f8276, rough: 0.74, metal: 0.18 },
+                eloksal:  { hex: 0xbcc4cc, rough: 0.58, metal: 0.42 }
+            };
+            const p = palette[colorKey] || palette.antrasit;
+            matAluminum.color.setHex(p.hex);
+            matAluminum.roughness = p.rough;
+            matAluminum.metalness = p.metal;
+            matAluminum.needsUpdate = true;
+
+            document.querySelectorAll('.profile-btn').forEach(b => {
+                const active = b.dataset.profile === colorKey;
+                b.classList.toggle('bg-orange-500', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('font-semibold', active);
+                b.classList.toggle('bg-white/10', !active);
+                b.classList.toggle('text-slate-200', !active);
             });
         }
 
-        function showFeature(key, animateCam = true) {
-            document.querySelectorAll('.cam-pill').forEach(btn => {
-                const isMatch = btn.dataset.cam === key;
-                btn.classList.toggle('bg-orange-500', isMatch);
-                btn.classList.toggle('text-white', isMatch);
-                btn.classList.toggle('font-semibold', isMatch);
-                btn.classList.toggle('bg-white/10', !isMatch);
-                btn.classList.toggle('text-slate-200', !isMatch);
+        function setCitaStripMaterial(type) {
+            activeCitaMatType = type;
+            const mat = type === 'aluminum' ? matThinAluCita : matPlasticCita;
+            citaStripMeshes.forEach(m => { m.material = mat; });
+
+            document.querySelectorAll('.cita-mat-btn').forEach(b => {
+                const active = b.dataset.citamat === type;
+                b.classList.toggle('bg-orange-500', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('font-semibold', active);
+                b.classList.toggle('bg-white/10', !active);
+                b.classList.toggle('text-slate-200', !active);
+            });
+        }
+
+        function updatePlayIcons() {
+            const ip = document.getElementById('icon-play');
+            const ipa = document.getElementById('icon-pause');
+            if (ip) ip.classList.toggle('hidden', isPlaying);
+            if (ipa) ipa.classList.toggle('hidden', !isPlaying);
+        }
+
+        function hideCallout() {
+            activeCalloutKey = null;
+            document.getElementById('callout-card').classList.add('callout-hidden');
+            document.getElementById('callout-svg').classList.add('hidden');
+            document.getElementById('compare-card').classList.add('callout-hidden');
+        }
+
+        function showFeature(key, isReset = false) {
+            document.querySelectorAll('.cam-pill').forEach(b => {
+                const active = b.dataset.cam === key;
+                b.classList.toggle('bg-orange-500', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('font-semibold', active);
+                b.classList.toggle('bg-white/10', !active);
+                b.classList.toggle('text-slate-200', !active);
             });
 
+            // Auto X-Ray for rollers
             setXRayMode(key === 'rollers');
 
+            // Auto Semi-Open Pose for seal/strip inspection
             if (key === 'seal') {
                 isPlaying = false;
                 updatePlayIcons();
@@ -2186,240 +2251,213 @@
                 isContaPose = false;
             }
 
+            const preset = getCameraPreset(key);
+            animateCameraTo(preset.pos, preset.target);
+
+            const isMobile = window.innerWidth < 640;
             if (activeSystem === 'compare') {
-                activeCalloutKey = null;
+                document.getElementById('callout-card').classList.add('callout-hidden');
+                document.getElementById('callout-svg').classList.add('hidden');
                 const cmpCard = document.getElementById('compare-card');
-                const info = COMPARE_DATA[key] || COMPARE_DATA.overview;
-                document.getElementById('compare-card-title').textContent = info.title;
-                document.getElementById('compare-left-desc').textContent = info.left;
-                document.getElementById('compare-right-desc').textContent = info.right;
-                if (window.innerWidth < 640) {
-                    cmpCard.style.top = isBadWeather ? '156px' : '84px';
+                const data = COMPARE_DATA[key] || COMPARE_DATA.overview;
+                document.getElementById('compare-card-title').textContent = data.title;
+                document.getElementById('compare-left-desc').textContent = data.left;
+                document.getElementById('compare-right-desc').textContent = data.right;
+                if (isMobile) cmpCard.style.top = isBadWeather ? '156px' : '84px';
+                if (isMobile && key === 'overview' && isReset) {
+                    cmpCard.classList.add('callout-hidden');
                 } else {
-                    cmpCard.style.top = '';
+                    cmpCard.classList.remove('callout-hidden');
                 }
-                cmpCard.classList.remove('callout-hidden');
-            } else {
-                document.getElementById('compare-card').classList.add('callout-hidden');
-                // On mobile, keep overview unobstructed unless user taps a specific detail button
-                if (isPortraitMobile() && key === 'overview') {
-                    activeCalloutKey = null;
-                } else {
-                    activeCalloutKey = key;
-                    const dict = activeSystem === 'citali' ? CALLOUTS_CITALI : CALLOUTS_PROGOLD;
-                    const info = dict[key];
-                    if (info) {
-                        document.getElementById('callout-title').textContent = info.title;
-                        document.getElementById('callout-desc').textContent = info.desc;
-                        document.getElementById('callout-tag').textContent = info.tag;
-                    }
-                }
+                activeCalloutKey = key;
+                return;
             }
 
-            if (animateCam) {
-                const preset = getCameraPreset(key);
-                camTransition = {
-                    fromPos: camera.position.clone(),
-                    toPos: preset.pos,
-                    fromTarget: controls.target.clone(),
-                    toTarget: preset.target,
-                    t: 0
-                };
+            document.getElementById('compare-card').classList.add('callout-hidden');
+
+            // On mobile overview, keep screen clean so balcony isn't covered
+            if (isMobile && key === 'overview') {
+                hideCallout();
+                return;
             }
+
+            const dict = activeSystem === 'citali' ? CALLOUTS_CITALI : CALLOUTS_PROGOLD;
+            const info = dict[key];
+            if (!info) {
+                hideCallout();
+                return;
+            }
+            activeCalloutKey = key;
+            document.getElementById('callout-title').textContent = info.title;
+            document.getElementById('callout-desc').textContent = info.desc;
+            document.getElementById('callout-tag').textContent = info.tag;
+            document.getElementById('callout-card').classList.remove('callout-hidden');
+            document.getElementById('callout-svg').classList.remove('hidden');
         }
 
-        function setActiveSystem(sys) {
-            activeSystem = sys;
-            isContaPose = false;
-
-            // Lazy-build selected 3D system on demand
+        function switchSystem(sys) {
             if (sys === 'citali') ensureCitaliSystem();
-            if (sys === 'compare') ensureComparisonStage();
+            if (sys === 'compare') ensureCompareSystem();
 
-            sharedArchitectureGroup.visible = (sys !== 'compare');
+            activeSystem = sys;
+            const isCompare = sys === 'compare';
+
+            if (sharedArchitectureGroup) sharedArchitectureGroup.visible = !isCompare;
             if (groupProGoldRoot) groupProGoldRoot.visible = (sys === 'progold');
             if (groupCitaliRoot) groupCitaliRoot.visible = (sys === 'citali');
-            if (groupCompareRoot) groupCompareRoot.visible = (sys === 'compare');
+            if (groupCompareRoot) groupCompareRoot.visible = isCompare;
 
-            document.querySelectorAll('.sys-btn').forEach(btn => {
-                const isMatch = btn.dataset.system === sys;
-                btn.classList.remove('bg-orange-500', 'bg-rose-500', 'bg-emerald-500', 'text-white', 'bg-white/10', 'text-slate-200', 'bg-emerald-500/20', 'text-emerald-200');
-                if (isMatch) {
-                    btn.classList.add(sys === 'citali' ? 'bg-rose-500' : sys === 'compare' ? 'bg-emerald-500' : 'bg-orange-500', 'text-white');
-                } else if (btn.dataset.system === 'compare') {
-                    btn.classList.add('bg-emerald-500/20', 'text-emerald-200');
+            document.getElementById('cmp-label-left').classList.toggle('hidden', !isCompare);
+            document.getElementById('cmp-label-right').classList.toggle('hidden', !isCompare);
+
+            // Update System Buttons
+            document.querySelectorAll('.sys-btn').forEach(b => {
+                const active = b.dataset.system === sys;
+                const isCmpBtn = b.dataset.system === 'compare';
+                b.classList.remove('bg-orange-500', 'bg-emerald-500', 'bg-rose-500', 'text-white', 'bg-white/10', 'text-slate-200', 'bg-emerald-500/20', 'text-emerald-200');
+                if (active) {
+                    b.classList.add(isCmpBtn ? 'bg-emerald-500' : (sys === 'citali' ? 'bg-rose-500' : 'bg-orange-500'), 'text-white', 'font-semibold');
                 } else {
-                    btn.classList.add('bg-white/10', 'text-slate-200');
+                    if (isCmpBtn) b.classList.add('bg-emerald-500/20', 'text-emerald-200');
+                    else b.classList.add('bg-white/10', 'text-slate-200');
                 }
             });
 
+            // Update Subtitle & Bottom Labels
             const sub = document.getElementById('brand-sub');
-            if (sys === 'progold') {
-                sub.textContent = 'PRO GOLD • Kasetli Seri';
-                document.getElementById('cam-label-handle').textContent = 'İspanyolet';
-                document.getElementById('cam-label-seal').textContent = 'Conta Detayı';
-            } else if (sys === 'citali') {
-                sub.textContent = 'Standart Çıtalı Sistem';
-                document.getElementById('cam-label-handle').textContent = 'Kol Detayı';
-                document.getElementById('cam-label-seal').textContent = 'Ara Çıta';
-            } else {
-                sub.textContent = '1:1 Sistem Karşılaştırma';
-                document.getElementById('cam-label-handle').textContent = 'Kol & Kilit';
-                document.getElementById('cam-label-seal').textContent = 'Çıta vs Conta';
+            if (sub) {
+                sub.textContent = sys === 'progold'
+                    ? 'PRO GOLD • Kasetli Seri'
+                    : sys === 'citali'
+                        ? 'Standart Çıtalı Sistem'
+                        : '1:1 Sistem Karşılaştırma';
             }
+            document.getElementById('cam-label-handle').textContent = sys === 'citali' ? 'Açma Kolu' : (isCompare ? 'Kol Farkı' : 'İspanyolet');
+            document.getElementById('cam-label-seal').textContent = sys === 'citali' ? 'Ara Çıta' : (isCompare ? 'Çıta vs Conta' : 'Conta Detayı');
 
             updateWeatherHUD();
+            updateKinematics(openProgress);
             showFeature('overview', true);
         }
 
-        function setProfileColor(colorKey) {
-            const palette = {
-                antrasit: { hex: 0x2e343d, rough: 0.72, metal: 0.22 },
-                bronz:    { hex: 0x5c4636, rough: 0.74, metal: 0.25 },
-                vizon:    { hex: 0x8f8276, rough: 0.76, metal: 0.18 },
-                eloksal:  { hex: 0xbcc4cc, rough: 0.56, metal: 0.42 }
-            };
-            const p = palette[colorKey] || palette.antrasit;
-            matAluminum.color.setHex(p.hex);
-            matAluminum.roughness = p.rough;
-            matAluminum.metalness = p.metal;
+        function updateCalloutOverlay() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
 
-            document.querySelectorAll('.profile-btn').forEach(btn => {
-                const active = btn.dataset.profile === colorKey;
-                btn.classList.toggle('bg-orange-500', active);
-                btn.classList.toggle('text-white', active);
-                btn.classList.toggle('font-semibold', active);
-                btn.classList.toggle('bg-white/10', !active);
-                btn.classList.toggle('text-slate-200', !active);
-            });
-        }
-
-        function setGlassTint(tintKey) {
-            if (tintKey === 'smoked') {
-                // Füme Cam (One-way privacy effect):
-                // Inside looking out: light smoked darkening, outside view stays clear
-                matGlassInside.color.setHex(0x20262e);
-                matGlassInside.opacity = 0.34;
-                matGlassInside.metalness = 0.05;
-                matGlassInside.roughness = 0.06;
-                matGlassInside.envMapIntensity = 0.85;
-
-                // Outside looking in: dark reflective mirror-like privacy glass, interior hidden
-                matGlassOutside.color.setHex(0x14181f);
-                matGlassOutside.opacity = 0.94;
-                matGlassOutside.metalness = 0.68;
-                matGlassOutside.roughness = 0.05;
-                matGlassOutside.envMapIntensity = 1.9;
-
-                matGlassEdge.color.setHex(0x2b323c);
-            } else {
-                // Şeffaf Cam: crystal clear from both inside and outside
-                matGlassInside.color.setHex(0xe6f2f5);
-                matGlassInside.opacity = 0.28;
-                matGlassInside.metalness = 0.04;
-                matGlassInside.roughness = 0.05;
-                matGlassInside.envMapIntensity = 1.0;
-
-                matGlassOutside.color.setHex(0xe6f2f5);
-                matGlassOutside.opacity = 0.30;
-                matGlassOutside.metalness = 0.06;
-                matGlassOutside.roughness = 0.05;
-                matGlassOutside.envMapIntensity = 1.1;
-
-                matGlassEdge.color.setHex(0x8fb5b0);
+            // 1. Side-by-Side Comparison 3D Floating Labels
+            if (activeSystem === 'compare') {
+                const projectBadge = (el, worldPos) => {
+                    const v = worldPos.clone().project(camera);
+                    if (v.z > 1) { el.style.opacity = '0'; return; }
+                    el.style.opacity = '1';
+                    el.style.left = `${(v.x * 0.5 + 0.5) * w}px`;
+                    el.style.top = `${(-v.y * 0.5 + 0.5) * h - 10}px`;
+                };
+                projectBadge(document.getElementById('cmp-label-left'), new THREE.Vector3(CMP_LEFT_START_X + CMP_PANEL_W, CMP_RAIL_Y + CMP_PANEL_H + 0.16, CMP_Z));
+                projectBadge(document.getElementById('cmp-label-right'), new THREE.Vector3(CMP_RIGHT_START_X + CMP_PANEL_W, CMP_RAIL_Y + CMP_PANEL_H + 0.20, CMP_Z));
+                return;
             }
 
-            matGlassInside.needsUpdate = true;
-            matGlassOutside.needsUpdate = true;
+            // 2. Single-System 3D-Anchored Callout Bubble + Connector Line
+            if (!activeCalloutKey) return;
+            const dict = activeSystem === 'citali' ? CALLOUTS_CITALI : CALLOUTS_PROGOLD;
+            const info = dict[activeCalloutKey];
+            if (!info) return;
 
-            document.querySelectorAll('.tint-btn').forEach(btn => {
-                const active = btn.dataset.tint === tintKey;
-                btn.classList.toggle('bg-orange-500', active);
-                btn.classList.toggle('text-white', active);
-                btn.classList.toggle('font-semibold', active);
-                btn.classList.toggle('bg-white/10', !active);
-                btn.classList.toggle('text-slate-200', !active);
+            const card = document.getElementById('callout-card');
+            const svg = document.getElementById('callout-svg');
+            if (card.classList.contains('callout-hidden')) return;
+
+            const worldPt = info.anchor();
+            const proj = worldPt.clone().project(camera);
+            if (proj.z > 1) {
+                svg.classList.add('hidden');
+                return;
+            }
+            svg.classList.remove('hidden');
+
+            const sx = (proj.x * 0.5 + 0.5) * w;
+            const sy = (-proj.y * 0.5 + 0.5) * h;
+
+            // Position card responsively (centered near top on mobile; near target on desktop)
+            const cardRect = card.getBoundingClientRect();
+            const cw = cardRect.width || 300;
+            const ch = cardRect.height || 130;
+
+            let cardX, cardY;
+            if (w < 640) {
+                cardX = (w - cw) / 2;
+                cardY = isBadWeather ? 156 : 84;
+            } else {
+                cardX = sx + 56;
+                if (cardX + cw > w - 60) cardX = sx - cw - 56;
+                cardX = THREE.MathUtils.clamp(cardX, 250, w - cw - 60);
+                cardY = THREE.MathUtils.clamp(sy - ch / 2, 76, h - ch - 210);
+            }
+
+            card.style.left = `${cardX}px`;
+            card.style.top = `${cardY}px`;
+
+            const lineEndX = THREE.MathUtils.clamp(sx, cardX + 12, cardX + cw - 12);
+            const lineEndY = w < 640 ? (cardY + ch) : THREE.MathUtils.clamp(sy, cardY + 12, cardY + ch - 12);
+
+            document.getElementById('callout-line').setAttribute('x1', sx);
+            document.getElementById('callout-line').setAttribute('y1', sy);
+            document.getElementById('callout-line').setAttribute('x2', lineEndX);
+            document.getElementById('callout-line').setAttribute('y2', lineEndY);
+
+            ['callout-pulse', 'callout-dot-outer', 'callout-dot-inner'].forEach(id => {
+                const el = document.getElementById(id);
+                el.setAttribute('cx', sx);
+                el.setAttribute('cy', sy);
             });
         }
 
-        function setCitaStripMaterial(matType) {
-            activeCitaMatType = matType;
-            const targetMat = matType === 'aluminum' ? matThinAluCita : matPlasticCita;
-            citaStripMeshes.forEach(m => { m.material = targetMat; });
-
-            document.querySelectorAll('.cita-mat-btn').forEach(btn => {
-                const active = btn.dataset.citamat === matType;
-                btn.classList.toggle('bg-orange-500', active);
-                btn.classList.toggle('text-white', active);
-                btn.classList.toggle('font-semibold', active);
-                btn.classList.toggle('bg-white/10', !active);
-                btn.classList.toggle('text-slate-200', !active);
-            });
-        }
-
-        function updatePlayIcons() {
-            document.getElementById('icon-play').classList.toggle('hidden', isPlaying);
-            document.getElementById('icon-pause').classList.toggle('hidden', !isPlaying);
-        }
-
-        function stepCameraZoom(factor) {
-            camTransition = null;
-            const offset = camera.position.clone().sub(controls.target);
-            const curDist = offset.length();
-            const newDist = THREE.MathUtils.clamp(curDist * factor, controls.minDistance, controls.maxDistance);
-            offset.setLength(newDist);
-            camera.position.copy(controls.target).add(offset);
-            controls.update();
-        }
-
-        // =========================================================================
-        // 10. UI EVENT BINDINGS
-        // =========================================================================
         function bindUIEvents() {
-            const hideHint = () => {
+            const dismissHint = () => {
                 if (!userInteracted) {
                     userInteracted = true;
-                    document.getElementById('gesture-hint').classList.add('fade-out');
+                    const hint = document.getElementById('gesture-hint');
+                    if (hint) hint.classList.add('fade-out');
                 }
             };
 
+            controls.addEventListener('start', () => {
+                camTransition = null;
+                dismissHint();
+            });
+
+            // Controlled Clamped Mouse Wheel Zoom (no sudden jumps)
             renderer.domElement.addEventListener('wheel', (e) => {
                 e.preventDefault();
-                hideHint();
-                const dir = Math.sign(e.deltaY);
-                if (dir !== 0) {
-                    stepCameraZoom(dir > 0 ? 1.10 : 0.90);
-                }
+                dismissHint();
+                const delta = THREE.MathUtils.clamp(e.deltaY, -120, 120);
+                const factor = 1 + (delta / 120) * 0.11;
+                stepCameraZoom(factor);
             }, { passive: false });
 
-            renderer.domElement.addEventListener('pointerdown', () => {
-                hideHint();
-                camTransition = null;
-            });
+            // Side + / - Zoom Buttons
+            document.getElementById('btn-zoom-in').addEventListener('click', () => stepCameraZoom(0.86));
+            document.getElementById('btn-zoom-out').addEventListener('click', () => stepCameraZoom(1.16));
 
-            document.getElementById('btn-zoom-in').addEventListener('click', () => stepCameraZoom(0.84));
-            document.getElementById('btn-zoom-out').addEventListener('click', () => stepCameraZoom(1.18));
-
+            // System Switcher Buttons
             document.querySelectorAll('.sys-btn').forEach(btn => {
-                btn.addEventListener('click', () => setActiveSystem(btn.dataset.system));
+                btn.addEventListener('click', () => switchSystem(btn.dataset.system));
             });
 
+            // Bottom Camera & Feature Preset Pills
             document.querySelectorAll('.cam-pill').forEach(btn => {
-                btn.addEventListener('click', () => showFeature(btn.dataset.cam, true));
+                btn.addEventListener('click', () => showFeature(btn.dataset.cam, false));
             });
 
+            // Profile Color Buttons
             document.querySelectorAll('.profile-btn').forEach(btn => {
                 btn.addEventListener('click', () => setProfileColor(btn.dataset.profile));
             });
 
-            document.getElementById('callout-close').addEventListener('click', () => {
-                activeCalloutKey = null;
-                document.getElementById('callout-card').classList.add('callout-hidden');
-                document.getElementById('callout-svg').classList.add('hidden');
-            });
-            document.getElementById('compare-card-close').addEventListener('click', () => {
-                document.getElementById('compare-card').classList.add('callout-hidden');
-            });
+            // Callout & Compare Card Close Buttons
+            document.getElementById('callout-close').addEventListener('click', hideCallout);
+            document.getElementById('compare-card-close').addEventListener('click', hideCallout);
 
             document.getElementById('btn-play').addEventListener('click', () => {
                 isContaPose = false;
@@ -2427,6 +2465,18 @@
                 if (isPlaying && openProgress >= 0.99) playDirection = -1;
                 if (isPlaying && openProgress <= 0.01) playDirection = 1;
                 targetProgress = null;
+                updatePlayIcons();
+            });
+
+            document.getElementById('open-slider').addEventListener('input', (e) => {
+                isPlaying = false;
+                isContaPose = false;
+                targetProgress = null;
+                updatePlayIcons();
+                openProgress = parseFloat(e.target.value) / 100;
+                updateKinematics(openProgress);
+            });
+
             const toggleWeather = () => {
                 ensureWeatherAssets();
                 isBadWeather = !isBadWeather;
