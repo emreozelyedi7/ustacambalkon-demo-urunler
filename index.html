@@ -1449,14 +1449,6 @@
                 drops.push(drop);
             }
 
-            // Visible wet water pool on interior bottom baza & coping edge
-            const puddle = new THREE.Mesh(
-                new THREE.BoxGeometry(0.14, 0.005, 0.036),
-                matRainDrop
-            );
-            puddle.position.set(0, 0.038, zSign * 0.008);
-            g.add(puddle);
-
             g.userData.drops = drops;
             citaLeakGroups.push(g);
             return g;
@@ -2316,12 +2308,12 @@
                 matGlassInside.roughness = 0.06;
                 matGlassInside.envMapIntensity = 0.9;
 
-                // Exterior view: dark reflective one-way smoked mirror (hides interior)
-                matGlassOutside.color.setHex(0x11161d);
-                matGlassOutside.opacity = 0.93;
-                matGlassOutside.metalness = 0.45;
-                matGlassOutside.roughness = 0.05;
-                matGlassOutside.envMapIntensity = 2.2;
+                // Exterior view: balanced smoky slate reflective glass (hides interior while separating from dark profiles)
+                matGlassOutside.color.setHex(0x465466);
+                matGlassOutside.opacity = 0.80;
+                matGlassOutside.metalness = 0.52;
+                matGlassOutside.roughness = 0.08;
+                matGlassOutside.envMapIntensity = 1.75;
             } else {
                 matGlassInside.color.setHex(0xe6f2f5);
                 matGlassInside.opacity = 0.26;
