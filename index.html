@@ -153,22 +153,22 @@
     </svg>
 
     <!-- 3D-Anchored Floating Info Bubble (Baloncuk) -->
-    <div id="callout-card" class="callout-hidden fixed z-30 glass-panel rounded-2xl p-3 sm:p-4 w-[calc(100%-1.5rem)] max-w-[330px] sm:w-[310px] border-orange-500/40">
+    <div id="callout-card" class="callout-hidden fixed z-30 glass-panel rounded-xl sm:rounded-2xl p-2.5 sm:p-4 w-[calc(100%-1rem)] max-w-[350px] sm:w-[310px] border-orange-500/40">
         <div class="flex items-start justify-between gap-2 mb-1">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.9)] shrink-0"></span>
-                <h3 id="callout-title" class="text-xs sm:text-[13px] font-bold text-white tracking-wide leading-tight">Özellik</h3>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.9)] shrink-0"></span>
+                <h3 id="callout-title" class="text-[11px] sm:text-[13px] font-bold text-white tracking-wide leading-tight">Özellik</h3>
             </div>
             <button id="callout-close" aria-label="Bilgiyi Kapat"
                 class="text-slate-400 hover:text-white p-1 -m-1 rounded-lg hover:bg-white/10 transition shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
         </div>
-        <p id="callout-desc" class="text-[11px] sm:text-xs text-slate-200 leading-snug sm:leading-relaxed"></p>
-        <div id="callout-badge" class="mt-2 pt-1.5 border-t border-white/10 flex items-center gap-1.5 text-[10px] font-medium text-orange-400">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <p id="callout-desc" class="text-[10.5px] sm:text-xs text-slate-200 leading-snug sm:leading-relaxed"></p>
+        <div id="callout-badge" class="mt-1.5 sm:mt-2 pt-1 sm:pt-1.5 border-t border-white/10 flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-medium text-orange-400">
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
             <span id="callout-tag">Usta Cam Balkon • PRO GOLD Standart Donanım</span>
@@ -177,38 +177,38 @@
 
     <!-- 3D-Tracked Side-by-Side Comparison Badges (Visible only in Compare Mode) -->
     <div id="cmp-label-left" class="cmp-3d-badge hidden fixed z-20 pointer-events-none">
-        <div class="glass-panel rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 border-rose-400/50 flex items-center gap-1.5 whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
-            <span class="text-[10px] sm:text-xs font-bold text-rose-100">Standart Çıtalı Sistem</span>
+        <div class="glass-panel rounded-lg sm:rounded-xl px-2 py-0.5 sm:px-3 sm:py-1.5 border-rose-400/50 flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+            <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-rose-400 shrink-0"></span>
+            <span class="text-[9.5px] sm:text-xs font-bold text-rose-100">Standart Çıtalı</span>
         </div>
     </div>
     <div id="cmp-label-right" class="cmp-3d-badge hidden fixed z-20 pointer-events-none">
-        <div class="glass-panel rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 border-orange-500/60 flex items-center gap-1.5 whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.9)] shrink-0"></span>
-            <span class="text-[10px] sm:text-xs font-bold text-white">Usta Cam Balkon • PRO GOLD</span>
+        <div class="glass-panel rounded-lg sm:rounded-xl px-2 py-0.5 sm:px-3 sm:py-1.5 border-orange-500/60 flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+            <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.9)] shrink-0"></span>
+            <span class="text-[9.5px] sm:text-xs font-bold text-white">Usta • PRO GOLD</span>
         </div>
     </div>
 
-    <!-- Subtle Bad Weather & Indoor Thermal Comfort HUD (Visible only in Rain/Wind Mode) -->
-    <div id="weather-hud" class="hidden fixed left-1/2 -translate-x-1/2 top-[134px] sm:top-4 z-20 glass-panel rounded-2xl px-3 py-2 w-[calc(100%-1.5rem)] max-w-[390px] border-sky-400/35 pointer-events-none">
-        <div class="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] pb-1.5 mb-1.5 border-b border-white/10">
-            <div class="flex items-center gap-1.5 text-sky-300 font-semibold">
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <!-- Subtle Bad Weather & Indoor Thermal Comfort HUD (Compact Single Strip on Mobile) -->
+    <div id="weather-hud" class="hidden fixed left-1/2 -translate-x-1/2 top-[84px] sm:top-4 z-20 glass-panel rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 w-[calc(100%-1rem)] max-w-[390px] border-sky-400/35 pointer-events-none">
+        <div class="flex items-center justify-between gap-2 text-[9.5px] sm:text-[11px] pb-1 sm:pb-1.5 mb-1 sm:mb-1.5 border-b border-white/10">
+            <div class="flex items-center gap-1 text-sky-300 font-semibold">
+                <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
                 </svg>
-                <span>Kötü Hava Simülasyonu</span>
+                <span>Kötü Hava</span>
             </div>
-            <span class="text-slate-300 font-medium">Dış Hava: <strong class="text-sky-200">4°C • Yağışlı</strong></span>
+            <span class="text-slate-300 font-medium">Dış: <strong class="text-sky-200">4°C • Yağışlı</strong></span>
         </div>
-        <div id="weather-hud-body" class="grid grid-cols-2 gap-2 text-[10px] sm:text-[11px]"></div>
+        <div id="weather-hud-body" class="grid grid-cols-2 gap-1.5 sm:gap-2 text-[9.5px] sm:text-[11px]"></div>
     </div>
 
     <!-- Side-by-Side Comparison Explanation Card (Compact 2-Column) -->
-    <div id="compare-card" class="callout-hidden fixed left-1/2 -translate-x-1/2 top-[134px] sm:top-4 z-30 glass-panel rounded-2xl p-2.5 sm:p-3.5 w-[calc(100%-1.5rem)] max-w-[440px] border-orange-500/40">
-        <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-white/10">
+    <div id="compare-card" class="callout-hidden fixed left-1/2 -translate-x-1/2 top-[84px] sm:top-4 z-30 glass-panel rounded-xl sm:rounded-2xl p-2 sm:p-3.5 w-[calc(100%-1rem)] max-w-[440px] border-orange-500/40">
+        <div class="flex items-center justify-between gap-2 mb-1.5 sm:mb-2 pb-1 sm:pb-1.5 border-b border-white/10">
             <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
-                <h3 id="compare-card-title" class="text-[11px] sm:text-xs font-bold text-white tracking-wide">Yapısal Fark Karşılaştırması</h3>
+                <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-orange-500 shrink-0"></span>
+                <h3 id="compare-card-title" class="text-[10.5px] sm:text-xs font-bold text-white tracking-wide">Yapısal Fark Karşılaştırması</h3>
             </div>
             <button id="compare-card-close" aria-label="Karşılaştırma Bilgisini Kapat"
                 class="text-slate-400 hover:text-white p-1 -m-1 rounded-lg hover:bg-white/10 transition shrink-0">
@@ -217,40 +217,26 @@
                 </svg>
             </button>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-[10px] sm:text-[11px] leading-snug">
-            <div class="rounded-xl bg-rose-500/10 border border-rose-400/25 p-2">
+        <div class="grid grid-cols-2 gap-1.5 sm:gap-2 text-[9.5px] sm:text-[11px] leading-snug">
+            <div class="rounded-lg sm:rounded-xl bg-rose-500/10 border border-rose-400/25 p-1.5 sm:p-2">
                 <span class="block font-bold text-rose-300 mb-0.5">Çıtalı Sistem</span>
                 <p id="compare-left-desc" class="text-slate-200"></p>
             </div>
-            <div class="rounded-xl bg-orange-500/15 border border-orange-400/35 p-2">
-                <span class="block font-bold text-orange-300 mb-0.5">Usta Cam Balkon • PRO GOLD</span>
+            <div class="rounded-lg sm:rounded-xl bg-orange-500/15 border border-orange-400/35 p-1.5 sm:p-2">
+                <span class="block font-bold text-orange-300 mb-0.5">Usta • PRO GOLD</span>
                 <p id="compare-right-desc" class="text-slate-100"></p>
             </div>
         </div>
     </div>
-
-    <!-- Loading Overlay -->
-    <div id="loading-overlay" class="fixed inset-0 z-50 bg-[#e8eef5] flex flex-col items-center justify-center gap-3 transition-opacity duration-300">
-        <div class="w-10 h-10 rounded-full border-4 border-slate-300 border-t-orange-500 animate-spin"></div>
-        <p class="text-xs font-semibold text-slate-600 tracking-wide">Usta Cam Balkon 3D Sahne Hazırlanıyor...</p>
-    </div>
-
-    <!-- Error Message Box (Fallback if WebGL fails) -->
-    <div id="error-box" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-panel rounded-2xl p-5 max-w-sm w-full text-center border-rose-500/40">
-            <h3 class="text-sm font-bold text-rose-400 mb-1.5">3D Görüntüleyici Başlatılamadı</h3>
-            <p id="error-text" class="text-xs text-slate-200 leading-relaxed"></p>
-        </div>
-    </div>
-
-    <!-- Top-Left Brand Badge & Simple System Switcher -->
-    <header class="fixed top-3 left-3 sm:top-4 sm:left-4 z-30 pointer-events-none">
-        <div class="glass-panel rounded-2xl p-2 sm:p-2.5 pointer-events-auto flex flex-col gap-1.5 w-[198px] sm:w-[232px]">
-            <div class="px-1.5 pt-0.5 flex items-center justify-between gap-1.5">
-                <div class="flex items-center gap-2 min-w-0">
+    <!-- Top HUD: Compact Mobile Strip / Desktop Split Corners -->
+    <header class="fixed top-2 left-2 right-2 sm:top-4 sm:left-4 sm:right-auto z-30 pointer-events-none">
+        <div class="glass-panel rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5 pointer-events-auto flex flex-col gap-1.5 sm:w-[232px]">
+            <!-- Row 1: Brand + Mobile Quick Action Buttons -->
+            <div class="px-1 flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                     <!-- Usta Cam Balkon Faceted Orange Pyramid Logo Mark -->
-                    <span class="w-6 h-6 rounded-lg bg-white flex items-center justify-center shadow-sm shrink-0">
-                        <svg class="w-4 h-4" viewBox="0 0 32 32" fill="none">
+                    <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-white flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 32 32" fill="none">
                             <polygon points="16,4 4,27 16,20" fill="#b45309"/>
                             <polygon points="16,4 28,27 16,20" fill="#f59e0b"/>
                             <polygon points="4,27 28,27 16,20" fill="#ea580c"/>
@@ -258,36 +244,54 @@
                         </svg>
                     </span>
                     <div class="min-w-0 leading-tight">
-                        <h1 id="brand-title" class="text-[10.5px] sm:text-[11.5px] font-bold tracking-[0.08em] text-white truncate">USTA CAM BALKON</h1>
-                        <span id="brand-sub" class="block text-[9px] text-orange-300 font-medium truncate">PRO GOLD • Kasetli Seri</span>
+                        <h1 id="brand-title" class="text-[10px] sm:text-[11.5px] font-bold tracking-[0.06em] sm:tracking-[0.08em] text-white truncate">USTA CAM BALKON</h1>
+                        <span id="brand-sub" class="block text-[8.5px] sm:text-[9px] text-orange-300 font-medium truncate">PRO GOLD • Kasetli Seri</span>
                     </div>
                 </div>
-                <span class="text-[9px] font-semibold text-slate-400 shrink-0">8mm</span>
+                <span class="hidden sm:inline text-[9px] font-semibold text-slate-400 shrink-0">8mm</span>
+                <!-- Mobile inline Weather & Settings buttons (keeps top bar slim) -->
+                <div class="flex sm:hidden items-center gap-1 shrink-0">
+                    <button id="btn-weather-mob" aria-label="Kötü Hava Şartı Testi"
+                        class="px-2 py-1 rounded-lg bg-white/10 text-[10px] font-medium text-slate-100 flex items-center gap-1 active:scale-95 transition">
+                        <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 19v2m4-2v2m4-2v2"/>
+                        </svg>
+                        <span>Hava</span>
+                    </button>
+                    <button id="btn-settings-mob" aria-label="Görünüm Ayarları"
+                        class="p-1.5 rounded-lg bg-white/10 text-orange-400 active:scale-95 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
-            <!-- Easy Customer System Switcher -->
-            <div class="flex flex-col gap-1">
-                <button data-system="citali" class="sys-btn w-full text-left px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center gap-1.5">
+            <!-- Row 2: System Switcher (Horizontal 3-pill strip on mobile, vertical list on desktop) -->
+            <div class="grid grid-cols-3 sm:flex sm:flex-col gap-1">
+                <button data-system="citali" class="sys-btn w-full text-center sm:text-left px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[9.5px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0"></span>
-                    <span class="truncate">Çıtalı Cam Balkon</span>
+                    <span class="truncate"><span class="sm:hidden">Çıtalı</span><span class="hidden sm:inline">Çıtalı Cam Balkon</span></span>
                 </button>
-                <button data-system="progold" class="sys-btn w-full text-left px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-semibold bg-orange-500 text-white transition flex items-center gap-1.5">
+                <button data-system="progold" class="sys-btn w-full text-center sm:text-left px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[9.5px] sm:text-[11px] font-semibold bg-orange-500 text-white transition flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
-                    <span class="truncate">Usta Cam Balkon • Kasetli</span>
+                    <span class="truncate"><span class="sm:hidden">Pro Gold</span><span class="hidden sm:inline">Usta Cam Balkon • Kasetli</span></span>
                 </button>
-                <button data-system="compare" class="sys-btn w-full text-left px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30 transition flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button data-system="compare" class="sys-btn w-full text-center sm:text-left px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[9.5px] sm:text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30 transition flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
                     </svg>
-                    <span class="truncate">İki Sistemi Karşılaştır</span>
+                    <span class="truncate"><span class="sm:hidden">Karşılaştır</span><span class="hidden sm:inline">İki Sistemi Karşılaştır</span></span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Top-Right Weather Test Toggle, Settings Toggle & Collapsible Drawer -->
-    <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 flex flex-col items-end gap-2">
-        <div class="flex items-center gap-1.5 sm:gap-2">
+    <!-- Top-Right Weather Test Toggle, Settings Toggle (Desktop) & Collapsible Drawer -->
+    <div class="fixed top-[82px] right-2 sm:top-4 sm:right-4 z-40 flex flex-col items-end gap-2">
+        <div class="hidden sm:flex items-center gap-2">
             <!-- Bad Weather / Rain & Wind Test Button -->
             <button id="btn-weather" aria-label="Kötü Hava Şartı Testi"
                 class="glass-panel rounded-2xl px-3 py-2.5 flex items-center gap-1.5 text-xs font-medium text-slate-100 hover:bg-slate-800/90 active:scale-95 transition">
@@ -295,21 +299,21 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 19v2m4-2v2m4-2v2"/>
                 </svg>
-                <span class="text-[11px] sm:text-xs whitespace-nowrap">Kötü Hava</span>
+                <span class="text-xs whitespace-nowrap">Kötü Hava</span>
             </button>
 
             <button id="btn-settings" aria-label="Görünüm Ayarları"
-                class="glass-panel rounded-2xl px-3 sm:px-3.5 py-2.5 flex items-center gap-2 text-xs font-medium text-slate-100 hover:bg-slate-800/90 active:scale-95 transition">
+                class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center gap-2 text-xs font-medium text-slate-100 hover:bg-slate-800/90 active:scale-95 transition">
                 <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
-                <span class="hidden sm:inline">Görünüm</span>
+                <span>Görünüm</span>
             </button>
         </div>
 
         <!-- Collapsible Settings Panel -->
-        <div id="settings-drawer" class="hidden glass-panel rounded-2xl p-4 w-64 sm:w-72 flex flex-col gap-3.5 text-xs">
+        <div id="settings-drawer" class="hidden glass-panel rounded-2xl p-3.5 sm:p-4 w-64 sm:w-72 flex flex-col gap-3 text-xs">
             <div class="flex items-center justify-between border-b border-white/10 pb-2">
                 <span class="font-semibold text-slate-100">Görünüm &amp; Kontrol</span>
                 <button id="btn-close-settings" class="text-slate-400 hover:text-white p-1 rounded-lg">
@@ -339,16 +343,6 @@
                 </div>
             </div>
 
-            <!-- Glass Tint Selector -->
-            <div class="pt-1 border-t border-white/10">
-                <span class="font-medium text-slate-200 block mb-2">8mm Temperli Cam Rengi</span>
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button data-tint="clear" class="tint-btn px-2 py-1.5 rounded-xl font-semibold text-[11px] bg-orange-500 text-white transition">Şeffaf</button>
-                    <button data-tint="smoked" class="tint-btn px-2 py-1.5 rounded-xl font-medium text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition">Füme</button>
-                    <button data-tint="bronze" class="tint-btn px-2 py-1.5 rounded-xl font-medium text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition">Bronz</button>
-                </div>
-            </div>
-
             <!-- Çıtalı System Strip Variant Selector (Anthracite Aluminum default vs Plastic) -->
             <div class="pt-1 border-t border-white/10">
                 <span class="font-medium text-slate-200 block mb-2">Çıtalı Sistem Ara Çıta Tipi</span>
@@ -369,69 +363,87 @@
     </div>
 
     <!-- Side Compact Zoom Controls (+ / -) -->
-    <div class="fixed right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5">
+    <div class="fixed right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5">
         <button id="btn-zoom-in" aria-label="Yakınlaştır" title="Yakınlaştır"
-            class="glass-panel w-10 h-10 rounded-xl flex items-center justify-center text-slate-100 hover:text-orange-400 hover:bg-slate-800/90 active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            class="glass-panel w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center text-slate-100 hover:text-orange-400 hover:bg-slate-800/90 active:scale-95 transition">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
             </svg>
         </button>
         <button id="btn-zoom-out" aria-label="Uzaklaştır" title="Uzaklaştır"
-            class="glass-panel w-10 h-10 rounded-xl flex items-center justify-center text-slate-100 hover:text-orange-400 hover:bg-slate-800/90 active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            class="glass-panel w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center text-slate-100 hover:text-orange-400 hover:bg-slate-800/90 active:scale-95 transition">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/>
             </svg>
         </button>
     </div>
 
     <!-- Gesture Hint Pill (Fades out on first interaction) -->
-    <div id="gesture-hint" class="fixed bottom-44 sm:bottom-48 left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700">
-        <div class="glass-panel rounded-full px-4 py-1.5 text-[11px] text-slate-200 whitespace-nowrap flex items-center gap-2">
+    <div id="gesture-hint" class="fixed bottom-[174px] sm:bottom-[210px] left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700">
+        <div class="glass-panel rounded-full px-3 py-1 text-[10px] sm:text-[11px] text-slate-200 whitespace-nowrap flex items-center gap-1.5">
             <span class="text-orange-400">✦</span>
             <span>Döndür: Sürükle • Yaklaş: İki Parmak / Tekerlek</span>
         </div>
     </div>
 
-    <!-- Bottom Compact Floating Control Bar & Always-Visible Profile Color Picker -->
-    <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex flex-col gap-2">
-        <!-- Always-Visible Matte Profile Color Bar -->
-        <div class="glass-panel rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2">
-            <span class="text-[10px] sm:text-[11px] font-semibold text-slate-300 whitespace-nowrap shrink-0 pl-0.5">Profil:</span>
-            <div class="grid grid-cols-4 gap-1 sm:gap-1.5 flex-1">
-                <button data-profile="antrasit" class="profile-btn px-1.5 py-1.5 rounded-xl font-semibold text-[10px] sm:text-[11px] bg-orange-500 text-white transition flex items-center justify-center gap-1">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#2e343d] border border-white/50 shrink-0"></span>
-                    <span class="truncate">Antrasit</span>
-                </button>
-                <button data-profile="bronz" class="profile-btn px-1.5 py-1.5 rounded-xl font-medium text-[10px] sm:text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center gap-1">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#5c4636] border border-white/50 shrink-0"></span>
-                    <span class="truncate">Bronz</span>
-                </button>
-                <button data-profile="vizon" class="profile-btn px-1.5 py-1.5 rounded-xl font-medium text-[10px] sm:text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center gap-1">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#8f8276] border border-white/50 shrink-0"></span>
-                    <span class="truncate">Vizon</span>
-                </button>
-                <button data-profile="eloksal" class="profile-btn px-1.5 py-1.5 rounded-xl font-medium text-[10px] sm:text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center gap-1">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#bcc4cc] border border-white/50 shrink-0"></span>
-                    <span class="truncate">Eloksal</span>
-                </button>
+    <!-- Bottom Compact Floating Control Bar: Glass Tint + Profile Colors + Controls -->
+    <footer class="fixed bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1rem)] sm:w-[calc(100%-1.5rem)] max-w-xl flex flex-col gap-1.5 sm:gap-2">
+        <!-- Combined Compact Color Bar: Cam Rengi (Top) + Profil Rengi (Bottom) -->
+        <div class="glass-panel rounded-xl sm:rounded-2xl px-2 py-1.5 sm:px-3 sm:py-2 flex flex-col gap-1.5">
+            <!-- Row 1: Always-Visible Glass Tint Selector (Şeffaf / Füme) -->
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[9.5px] sm:text-[11px] font-semibold text-slate-300 whitespace-nowrap shrink-0 w-10 sm:w-12 pl-0.5">Cam:</span>
+                <div class="grid grid-cols-2 gap-1 sm:gap-1.5 flex-1">
+                    <button data-tint="clear" class="tint-btn px-2 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-semibold text-[9.5px] sm:text-[11px] bg-orange-500 text-white transition flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#dff1f5] border border-white/70 shrink-0"></span>
+                        <span>Şeffaf Cam</span>
+                    </button>
+                    <button data-tint="smoked" class="tint-btn px-2 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-medium text-[9.5px] sm:text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#242a32] border border-white/60 shrink-0"></span>
+                        <span>Füme Cam</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 2: Always-Visible Matte Profile Color Bar -->
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+                <span class="text-[9.5px] sm:text-[11px] font-semibold text-slate-300 whitespace-nowrap shrink-0 w-10 sm:w-12 pl-0.5">Profil:</span>
+                <div class="grid grid-cols-4 gap-1 sm:gap-1.5 flex-1">
+                    <button data-profile="antrasit" class="profile-btn px-1 sm:px-1.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-semibold text-[9.5px] sm:text-[11px] bg-orange-500 text-white transition flex items-center justify-center gap-1">
+                        <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#2e343d] border border-white/50 shrink-0"></span>
+                        <span class="truncate">Antrasit</span>
+                    </button>
+                    <button data-profile="bronz" class="profile-btn px-1 sm:px-1.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-medium text-[9.5px] sm:text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center gap-1">
+                        <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#5c4636] border border-white/50 shrink-0"></span>
+                        <span class="truncate">Bronz</span>
+                    </button>
+                    <button data-profile="vizon" class="profile-btn px-1 sm:px-1.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-medium text-[9.5px] sm:text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center gap-1">
+                        <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#8f8276] border border-white/50 shrink-0"></span>
+                        <span class="truncate">Vizon</span>
+                    </button>
+                    <button data-profile="eloksal" class="profile-btn px-1 sm:px-1.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-medium text-[9.5px] sm:text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center gap-1">
+                        <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#bcc4cc] border border-white/50 shrink-0"></span>
+                        <span class="truncate">Eloksal</span>
+                    </button>
+                </div>
             </div>
         </div>
 
-        <div class="glass-panel rounded-2xl p-2.5 sm:p-3.5 flex flex-col gap-2.5">
+        <div class="glass-panel rounded-xl sm:rounded-2xl p-2 sm:p-3 flex flex-col gap-2">
             <!-- Row 1: Play/Pause + Open/Close Slider -->
-            <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
                 <button id="btn-play" aria-label="Oynat veya Durdur"
-                    class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center shadow-lg shadow-orange-600/30 hover:brightness-110 active:scale-95 transition">
-                    <svg id="icon-play" class="w-4 h-4 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24">
+                    class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-lg sm:rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center shadow-lg shadow-orange-600/30 hover:brightness-110 active:scale-95 transition">
+                    <svg id="icon-play" class="w-3.5 h-3.5 sm:w-4 sm:h-4 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M8 5v14l11-7z"/>
                     </svg>
-                    <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                    <svg id="icon-pause" class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
                     </svg>
                 </button>
 
-                <div class="flex-1 flex flex-col gap-1 min-w-0">
-                    <div class="flex items-center justify-between text-[11px] gap-2">
+                <div class="flex-1 flex flex-col gap-0.5 sm:gap-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] sm:text-[11px] gap-2">
                         <span id="stage-label" class="text-slate-300 font-medium truncate">Çift Kenar • Kapalı &amp; Kilitli</span>
                         <span id="percent-label" class="font-bold text-orange-400 tabular-nums shrink-0">0%</span>
                     </div>
@@ -440,30 +452,30 @@
             </div>
 
             <!-- Row 2: 4 Feature & Camera Preset Buttons -->
-            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
-                <button data-cam="overview" class="cam-pill px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-semibold bg-orange-500 text-white transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="grid grid-cols-4 gap-1 sm:gap-1.5">
+                <button data-cam="overview" class="cam-pill px-1.5 sm:px-2 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[9.5px] sm:text-[11px] font-semibold bg-orange-500 text-white transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                     </svg>
                     <span id="cam-label-overview" class="truncate">Genel</span>
                 </button>
 
-                <button data-cam="handle" class="cam-pill px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button data-cam="handle" class="cam-pill px-1.5 sm:px-2 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[9.5px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                     </svg>
                     <span id="cam-label-handle" class="truncate">İspanyolet</span>
                 </button>
 
-                <button data-cam="rollers" class="cam-pill px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button data-cam="rollers" class="cam-pill px-1.5 sm:px-2 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[9.5px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414"/>
                     </svg>
                     <span id="cam-label-rollers" class="truncate">Tekerlek</span>
                 </button>
 
-                <button data-cam="seal" class="cam-pill px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button data-cam="seal" class="cam-pill px-1.5 sm:px-2 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[9.5px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                     </svg>
                     <span id="cam-label-seal" class="truncate">Conta Detayı</span>
@@ -487,10 +499,10 @@
         const RAIL_H = 0.066;
         const RAIL_D = 0.074;
 
-        const PANEL_BOTTOM_Y = BOTTOM_RAIL_Y + RAIL_H + 0.008; // 0.978
+        const PANEL_BOTTOM_Y = BOTTOM_RAIL_Y + RAIL_H + 0.004; // 0.974
         const PANEL_H = 1.52;
-        const PANEL_TOP_Y = PANEL_BOTTOM_Y + PANEL_H; // 2.498
-        const TOP_RAIL_Y = PANEL_TOP_Y + 0.008; // 2.506
+        const PANEL_TOP_Y = PANEL_BOTTOM_Y + PANEL_H; // 2.494
+        const TOP_RAIL_Y = PANEL_TOP_Y + 0.004; // 2.498
 
         // L-Shape Layout:
         const X_LEFT = -1.25;
@@ -500,33 +512,33 @@
 
         const JAMB_THICK = 0.036;
         const CORNER_POST_W = 0.072;
-        const PANEL_GAP = 0.004;
+        const PANEL_GAP = 0.003;
         const FRAME_THICK = 0.032;
         const GLASS_THICK = 0.008; // 8mm tempered glass
         const STACK_STEP = 0.064;  // Clean stacking pitch with zero clipping
 
-        // Long Side (4 panels, opening toward LEFT end X_LEFT, swinging inward +Z)
+        // Long Side (4 panels, flush with left jamb X_LEFT + JAMB_THICK, swinging inward +Z)
         const LONG_CLEAR = (X_CORNER - CORNER_POST_W / 2) - (X_LEFT + JAMB_THICK);
         const LONG_PITCH = LONG_CLEAR / 4;
         const LONG_PANEL_W = LONG_PITCH - PANEL_GAP;
-        const LONG_START_X = X_LEFT + JAMB_THICK + 0.018;
+        const LONG_START_X = X_LEFT + JAMB_THICK;
         const LONG_CLOSED_X = [0, 1, 2, 3].map(i => LONG_START_X + i * LONG_PITCH);
         const LONG_STACK_X = [0, 1, 2, 3].map(i => LONG_START_X + i * STACK_STEP);
 
-        // Short Side (2 panels, opening toward SHORT-SIDE end Z_BACK, swinging inward -X)
+        // Short Side (2 panels, flush with short end jamb Z_BACK - JAMB_THICK, swinging inward -X)
         const SHORT_CLEAR = (Z_BACK - JAMB_THICK) - (Z_CORNER + CORNER_POST_W / 2);
         const SHORT_PITCH = SHORT_CLEAR / 2;
         const SHORT_PANEL_W = SHORT_PITCH - PANEL_GAP;
-        const SHORT_START_Z = Z_BACK - JAMB_THICK - 0.022;
+        const SHORT_START_Z = Z_BACK - JAMB_THICK;
         const SHORT_CLOSED_Z = [0, 1].map(i => SHORT_START_Z - i * SHORT_PITCH);
         const SHORT_STACK_Z = [0, 1].map(i => SHORT_START_Z - i * STACK_STEP);
 
         // Standard Çıtalı System thinner rail & baza dimensions
         const CITA_RAIL_H = 0.044;
         const CITA_RAIL_D = 0.050;
-        const CITA_PANEL_BOTTOM_Y = BOTTOM_RAIL_Y + CITA_RAIL_H + 0.006;
-        const CITA_PANEL_H = (TOP_RAIL_Y + RAIL_H - CITA_RAIL_H - 0.006) - CITA_PANEL_BOTTOM_Y;
-        const CITA_TOP_RAIL_Y = CITA_PANEL_BOTTOM_Y + CITA_PANEL_H + 0.006;
+        const CITA_PANEL_BOTTOM_Y = BOTTOM_RAIL_Y + CITA_RAIL_H + 0.004;
+        const CITA_PANEL_H = (TOP_RAIL_Y + RAIL_H - CITA_RAIL_H - 0.004) - CITA_PANEL_BOTTOM_Y;
+        const CITA_TOP_RAIL_Y = CITA_PANEL_BOTTOM_Y + CITA_PANEL_H + 0.004;
 
         // Side-by-Side Comparison Stage Dimensions
         const CMP_PANEL_W = 0.52;
@@ -562,7 +574,6 @@
 
         // Cached Shared Textures (Drawn once, reused everywhere)
         let cachedBrandingTex = null;
-        let cachedHandleLogoTex = null;
 
         // Bad Weather Simulation State
         let isBadWeather = false;
@@ -602,7 +613,7 @@
         let cmpRightHandle = null;
 
         // Shared Materials
-        let matAluminum, matAluminumXray, matGlass, matGlassEdge, matEPDM;
+        let matAluminum, matAluminumXray, matGlassInside, matGlassOutside, matGlassEdge, matEPDM;
         let matOrangeWheel, matCitaliWheel, matSteel, matBlackHardware, matCheapHandle;
         let matPlasticCita, matThinAluCita, matRainDrop;
         let activeCitaMatType = 'aluminum'; // 'aluminum' (default) | 'plastic'
@@ -632,9 +643,15 @@
             },
             seal: {
                 title: 'Kasa İçi Karşılıklı EPDM Conta',
-                desc: 'Bu sistemde sararan veya zamanla sertleşen ara çıtalar kullanılmaz. Her cam kanat 4 taraftan alüminyum kasa ile çevrilidir; kasaların birbirine denk geldiği yüzeylerdeki karşılıklı EPDM contalar rüzgar, yağmur ve sesi keser.',
-                tag: 'Usta Cam Balkon • Karşılıklı Çift Baskı Contası',
-                anchor: () => new THREE.Vector3(LONG_CLOSED_X[2] + 0.002, PANEL_BOTTOM_Y + 0.78, Z_CORNER + 0.028)
+                desc: 'Bu sistemde sararan veya zamanla sertleşen ara çıtalar kullanılmaz. Her cam kanat 4 taraftan alüminyum kasa ile çevrilidir; alüminyum profil enini boydan boya kaplayan karşılıklı EPDM contalar rüzgar, yağmur ve sesi keser.',
+                tag: 'Usta Cam Balkon • Tam Enli Karşılıklı EPDM Conta',
+                anchor: () => {
+                    if (longPanels[1]) {
+                        longPanels[1].updateWorldMatrix(true, false);
+                        return longPanels[1].localToWorld(new THREE.Vector3(LONG_PANEL_W + 0.003, 0.78, 0));
+                    }
+                    return new THREE.Vector3(LONG_CLOSED_X[2], PANEL_BOTTOM_Y + 0.78, Z_CORNER);
+                }
             }
         };
 
@@ -661,7 +678,13 @@
                 title: 'Tek Taraflı Ara Çıta & Açık Cam Kenarı',
                 desc: 'Çıtalı sistemde bir kanadın kenarına ince antrasit alüminyum veya plastik ara çıta takılırken, karşısındaki kanadın cam kenarı tamamen boşta kalır. Karşılıklı conta baskısı olmadığı için rüzgar ve su sızmasına açıktır.',
                 tag: 'Tek Yönlü Çıta • Sızdırmazlık Zayıf',
-                anchor: () => new THREE.Vector3(LONG_CLOSED_X[2] + 0.002, CITA_PANEL_BOTTOM_Y + 0.78, Z_CORNER + 0.025)
+                anchor: () => {
+                    if (citaliLongPanels[1]) {
+                        citaliLongPanels[1].updateWorldMatrix(true, false);
+                        return citaliLongPanels[1].localToWorld(new THREE.Vector3(LONG_PANEL_W, 0.78, 0));
+                    }
+                    return new THREE.Vector3(LONG_CLOSED_X[2], CITA_PANEL_BOTTOM_Y + 0.78, Z_CORNER);
+                }
             }
         };
 
@@ -834,35 +857,6 @@
             cachedBrandingTex = new THREE.CanvasTexture(c);
             cachedBrandingTex.colorSpace = THREE.SRGBColorSpace;
             return cachedBrandingTex;
-        }
-
-        function getHandleLogoTexture() {
-            if (cachedHandleLogoTex) return cachedHandleLogoTex;
-
-            const c = document.createElement('canvas');
-            c.width = 96;
-            c.height = 96;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, 96, 96);
-
-            ctx.fillStyle = '#b45309';
-            ctx.beginPath(); ctx.moveTo(48, 14); ctx.lineTo(14, 81); ctx.lineTo(48, 60); ctx.closePath(); ctx.fill();
-
-            ctx.fillStyle = '#f59e0b';
-            ctx.beginPath(); ctx.moveTo(48, 14); ctx.lineTo(82, 81); ctx.lineTo(48, 60); ctx.closePath(); ctx.fill();
-
-            ctx.fillStyle = '#ea580c';
-            ctx.beginPath(); ctx.moveTo(14, 81); ctx.lineTo(82, 81); ctx.lineTo(48, 60); ctx.closePath(); ctx.fill();
-
-            ctx.strokeStyle = '#111827';
-            ctx.lineWidth = 5;
-            ctx.lineJoin = 'round';
-            ctx.beginPath(); ctx.moveTo(14, 81); ctx.lineTo(48, 14); ctx.lineTo(82, 81); ctx.stroke();
-
-            cachedHandleLogoTex = new THREE.CanvasTexture(c);
-            cachedHandleLogoTex.colorSpace = THREE.SRGBColorSpace;
-            return cachedHandleLogoTex;
         }
 
         function createPlasterBumpTexture() {
@@ -1046,16 +1040,32 @@
                 depthWrite: false
             });
 
-            matGlass = new THREE.MeshPhysicalMaterial({
+            // Interior-facing glass surface (FrontSide only -> culled when viewed from outside)
+            matGlassInside = new THREE.MeshPhysicalMaterial({
                 color: 0xe6f2f5,
                 roughness: 0.05,
-                metalness: 0.02,
+                metalness: 0.04,
+                transparent: true,
+                opacity: 0.28,
+                reflectivity: 0.85,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.05,
+                envMapIntensity: 1.0,
+                side: THREE.FrontSide
+            });
+
+            // Exterior-facing glass surface (FrontSide only -> enables realistic one-way mirror effect in Füme mode)
+            matGlassOutside = new THREE.MeshPhysicalMaterial({
+                color: 0xe6f2f5,
+                roughness: 0.05,
+                metalness: 0.06,
                 transparent: true,
                 opacity: 0.30,
                 reflectivity: 0.9,
                 clearcoat: 1.0,
-                clearcoatRoughness: 0.05,
-                side: THREE.DoubleSide
+                clearcoatRoughness: 0.04,
+                envMapIntensity: 1.1,
+                side: THREE.FrontSide
             });
 
             matGlassEdge = new THREE.MeshStandardMaterial({
@@ -1067,8 +1077,8 @@
             });
 
             matEPDM = new THREE.MeshStandardMaterial({
-                color: 0x101216,
-                roughness: 0.88,
+                color: 0x090b0f,
+                roughness: 0.92,
                 metalness: 0.02
             });
 
@@ -1117,11 +1127,13 @@
             });
 
             matRainDrop = new THREE.MeshPhysicalMaterial({
-                color: 0x93c5fd,
-                roughness: 0.08,
+                color: 0xbae6fd,
+                emissive: 0x38bdf8,
+                emissiveIntensity: 0.28,
+                roughness: 0.06,
                 metalness: 0.05,
                 transparent: true,
-                opacity: 0.72
+                opacity: 0.86
             });
         }
 
@@ -1186,11 +1198,6 @@
             const plate = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.155, 0.014), matBlackHardware);
             root.add(plate);
 
-            const logoMat = new THREE.MeshBasicMaterial({ map: getHandleLogoTexture() });
-            const logoBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.018, 0.018), logoMat);
-            logoBadge.position.set(0, 0.048, 0.0076);
-            root.add(logoBadge);
-
             const pivot = new THREE.Group();
             pivot.position.set(0, 0.010, 0.010);
 
@@ -1232,13 +1239,13 @@
             neck.rotation.x = Math.PI / 2;
             neck.position.set(0, 0, 0.008);
             pivot.add(neck);
-
-            const grip = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.088, 0.008), matCheapHandle);
-            grip.position.set(0, -0.040, 0.017);
-            pivot.add(grip);
-
-            root.add(pivot);
-            return { root, pivot };
+        function createGlassMaterialArray(isShortSide) {
+            // BoxGeometry face order: +X, -X, +Y, -Y, +Z, -Z
+            // Long/Compare panels: +Z faces balcony interior, -Z faces exterior
+            // Short side panels (rotated +90° Y): -Z faces balcony interior, +Z faces exterior
+            return isShortSide
+                ? [matGlassEdge, matGlassEdge, matGlassEdge, matGlassEdge, matGlassOutside, matGlassInside]
+                : [matGlassEdge, matGlassEdge, matGlassEdge, matGlassEdge, matGlassInside, matGlassOutside];
         }
 
         function buildProGoldPanel(panelW, panelH, hasHandle, handleOnRight, isShortSide = false) {
@@ -1268,22 +1275,23 @@
             rightStile.castShadow = true;
             panel.add(rightStile);
 
-            // Opposing Dual-Lip Black EPDM Gaskets on BOTH vertical aluminum stiles
-            const gasketH = panelH - 0.010;
-            const gasketGeo = new THREE.BoxGeometry(0.005, gasketH, 0.007);
-            [-0.009, 0.009].forEach(gz => {
-                const leftGasket = new THREE.Mesh(gasketGeo, matEPDM);
-                leftGasket.position.set(-0.002, panelH / 2, gz);
-                panel.add(leftGasket);
+            // Full-Width Solid Black EPDM Gasket covering the entire aluminum profile depth top-to-bottom
+            const gasketH = panelH - 0.004;
+            const gasketGeo = new THREE.BoxGeometry(0.006, gasketH, depth);
+            const leftGasket = new THREE.Mesh(gasketGeo, matEPDM);
+            leftGasket.position.set(-0.003, panelH / 2, 0);
+            panel.add(leftGasket);
 
-                const rightGasket = new THREE.Mesh(gasketGeo, matEPDM);
-                rightGasket.position.set(panelW + 0.002, panelH / 2, gz);
-                panel.add(rightGasket);
-            });
+            const rightGasket = new THREE.Mesh(gasketGeo, matEPDM);
+            rightGasket.position.set(panelW + 0.003, panelH / 2, 0);
+            panel.add(rightGasket);
 
             const glassW = panelW - stileW * 2 + 0.006;
             const glassH = panelH - bazaH * 2 + 0.006;
-            const glass = new THREE.Mesh(new THREE.BoxGeometry(glassW, glassH, GLASS_THICK), matGlass);
+            const glass = new THREE.Mesh(
+                new THREE.BoxGeometry(glassW, glassH, GLASS_THICK),
+                createGlassMaterialArray(isShortSide)
+            );
             glass.position.set(panelW / 2, panelH / 2, 0);
             panel.add(glass);
 
@@ -1339,7 +1347,10 @@
             panel.add(topBaza);
 
             const glassH = panelH - bazaH * 2 + 0.004;
-            const glass = new THREE.Mesh(new THREE.BoxGeometry(panelW - 0.004, glassH, GLASS_THICK), matGlass);
+            const glass = new THREE.Mesh(
+                new THREE.BoxGeometry(panelW - 0.004, glassH, GLASS_THICK),
+                createGlassMaterialArray(isShortSide)
+            );
             glass.position.set(panelW / 2, panelH / 2, 0);
             panel.add(glass);
 
@@ -1354,16 +1365,34 @@
                 panel.add(strip);
                 citaStripMeshes.push(strip);
 
+                // Subtle, front-visible indoor water seepage along the Çıtalı joint in bad weather
                 const leakGroup = new THREE.Group();
                 leakGroup.visible = false;
-                for (let d = 0; d < 5; d++) {
-                    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 6, 6), matRainDrop);
-                    drop.scale.set(0.7, 1.8, 0.7);
-                    drop.position.set(panelW - 0.002, bazaH + 0.15 + d * 0.24, isShortSide ? -0.012 : 0.012);
-                    drop.userData.baseY = drop.position.y;
-                    drop.userData.speed = 0.25 + (d % 3) * 0.08;
+                const innerZ = isShortSide ? -0.015 : 0.015;
+
+                // Thin vertical damp water trickle film along the inner joint
+                const trickleGeo = new THREE.BoxGeometry(0.0045, glassH * 0.88, 0.0025);
+                const trickle = new THREE.Mesh(trickleGeo, matRainDrop);
+                trickle.position.set(panelW - 0.003, panelH * 0.48, innerZ - (isShortSide ? -0.002 : 0.002));
+                trickle.userData.isStatic = true;
+                leakGroup.add(trickle);
+
+                // Descending glistening water droplets on the inside surface
+                for (let d = 0; d < 8; d++) {
+                    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.0065, 8, 8), matRainDrop);
+                    drop.scale.set(0.85, 2.2, 0.85);
+                    const xJitter = (d % 2 === 0 ? -0.004 : 0.004);
+                    drop.position.set(panelW + xJitter, bazaH + 0.12 + d * 0.16, innerZ);
+                    drop.userData.speed = 0.28 + (d % 3) * 0.09;
                     leakGroup.add(drop);
                 }
+
+                // Small damp water accumulation bead at the bottom baza seam
+                const puddle = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.006, 0.018), matRainDrop);
+                puddle.position.set(panelW - 0.005, bazaH + 0.004, innerZ);
+                puddle.userData.isStatic = true;
+                leakGroup.add(puddle);
+
                 panel.add(leakGroup);
                 citaLeakGroups.push(leakGroup);
             }
@@ -1622,16 +1651,16 @@
             const fullH = (CITA_TOP_RAIL_Y + CITA_RAIL_H) - BOTTOM_RAIL_Y;
             const midY = BOTTOM_RAIL_Y + fullH / 2;
 
-            const cPost = new THREE.Mesh(new THREE.BoxGeometry(0.044, fullH, 0.044), matAluminum);
+            const cPost = new THREE.Mesh(new THREE.BoxGeometry(CORNER_POST_W, fullH, CORNER_POST_W), matAluminum);
             cPost.position.set(X_CORNER, midY, Z_CORNER);
             groupCitaliRoot.add(cPost);
 
-            const lChan = new THREE.Mesh(new THREE.BoxGeometry(0.024, fullH, CITA_RAIL_D), matAluminum);
-            lChan.position.set(X_LEFT + 0.012, midY, Z_CORNER);
+            const lChan = new THREE.Mesh(new THREE.BoxGeometry(JAMB_THICK, fullH, CITA_RAIL_D), matAluminum);
+            lChan.position.set(X_LEFT + JAMB_THICK / 2, midY, Z_CORNER);
             groupCitaliRoot.add(lChan);
 
-            const sChan = new THREE.Mesh(new THREE.BoxGeometry(CITA_RAIL_D, fullH, 0.024), matAluminum);
-            sChan.position.set(X_CORNER, midY, Z_BACK - 0.012);
+            const sChan = new THREE.Mesh(new THREE.BoxGeometry(CITA_RAIL_D, fullH, JAMB_THICK), matAluminum);
+            sChan.position.set(X_CORNER, midY, Z_BACK - JAMB_THICK / 2);
             groupCitaliRoot.add(sChan);
 
             for (let i = 0; i < 4; i++) {
@@ -1664,47 +1693,50 @@
 
             const matPlaster = new THREE.MeshStandardMaterial({ color: 0xf4f5f7, roughness: 0.88 });
             const matCoping = new THREE.MeshStandardMaterial({ color: 0xdfe4eb, roughness: 0.38 });
-            const unitW = CMP_PANEL_W * 2 + 0.09;
 
-            // ---- LEFT UNIT: STANDART ÇITALI SİSTEM ----
+            // ---- LEFT UNIT: STANDART ÇITALI SİSTEM (Zero outer frame gaps) ----
+            const leftJambW = 0.024;
+            const leftUnitW = CMP_PANEL_W * 2 + leftJambW * 2;
             const leftCenterX = CMP_LEFT_START_X + CMP_PANEL_W;
-            const leftParapet = new THREE.Mesh(new THREE.BoxGeometry(unitW, CMP_PARAPET_H, 0.16), matPlaster);
+            const leftParapet = new THREE.Mesh(new THREE.BoxGeometry(leftUnitW + 0.04, CMP_PARAPET_H, 0.16), matPlaster);
             leftParapet.position.set(leftCenterX, CMP_PARAPET_H / 2, CMP_Z);
             leftParapet.castShadow = true;
             groupCompareRoot.add(leftParapet);
 
-            const leftCoping = new THREE.Mesh(new THREE.BoxGeometry(unitW + 0.04, COPING_H, 0.20), matCoping);
+            const leftCoping = new THREE.Mesh(new THREE.BoxGeometry(leftUnitW + 0.08, COPING_H, 0.20), matCoping);
             leftCoping.position.set(leftCenterX, CMP_PARAPET_H + COPING_H / 2, CMP_Z);
             groupCompareRoot.add(leftCoping);
 
-            const leftBotY = CMP_RAIL_Y + CITA_RAIL_H + 0.006;
-            const leftTopY = leftBotY + CMP_PANEL_H + 0.006;
-            addRailBox(groupCompareRoot, unitW, CITA_RAIL_H, CITA_RAIL_D, leftCenterX, CMP_RAIL_Y + CITA_RAIL_H / 2, CMP_Z);
-            addRailBox(groupCompareRoot, unitW, CITA_RAIL_H, CITA_RAIL_D, leftCenterX, leftTopY + CITA_RAIL_H / 2, CMP_Z);
+            const leftBotY = CMP_RAIL_Y + CITA_RAIL_H + 0.004;
+            const leftTopY = leftBotY + CMP_PANEL_H + 0.004;
+            addRailBox(groupCompareRoot, leftUnitW, CITA_RAIL_H, CITA_RAIL_D, leftCenterX, CMP_RAIL_Y + CITA_RAIL_H / 2, CMP_Z);
+            addRailBox(groupCompareRoot, leftUnitW, CITA_RAIL_H, CITA_RAIL_D, leftCenterX, leftTopY + CITA_RAIL_H / 2, CMP_Z);
 
             const leftFullH = (leftTopY + CITA_RAIL_H) - CMP_RAIL_Y;
-            [-unitW / 2 + 0.012, unitW / 2 - 0.012].forEach(ox => {
-                const j = new THREE.Mesh(new THREE.BoxGeometry(0.024, leftFullH, CITA_RAIL_D), matAluminum);
-                j.position.set(leftCenterX + ox, CMP_RAIL_Y + leftFullH / 2, CMP_Z);
+            [CMP_LEFT_START_X - leftJambW / 2, CMP_LEFT_START_X + CMP_PANEL_W * 2 + leftJambW / 2].forEach(jx => {
+                const j = new THREE.Mesh(new THREE.BoxGeometry(leftJambW, leftFullH, CITA_RAIL_D), matAluminum);
+                j.position.set(jx, CMP_RAIL_Y + leftFullH / 2, CMP_Z);
                 groupCompareRoot.add(j);
             });
 
             for (let i = 0; i < 2; i++) {
-                const p = buildCitaliPanel(CMP_PANEL_W - 0.004, CMP_PANEL_H, i === 0, i === 0, false);
+                const p = buildCitaliPanel(CMP_PANEL_W - 0.001, CMP_PANEL_H, i === 0, i === 0, false);
                 p.group.position.set(CMP_LEFT_START_X + i * CMP_PANEL_W, leftBotY, CMP_Z);
                 groupCompareRoot.add(p.group);
                 cmpLeftPanels.push(p.group);
                 if (i === 0) cmpLeftHandle = p.leverPivot;
             }
 
-            // ---- RIGHT UNIT: USTA CAM BALKON PRO GOLD KASETLİ ----
+            // ---- RIGHT UNIT: USTA CAM BALKON PRO GOLD KASETLİ (Zero outer frame gaps) ----
+            const rightJambW = 0.036;
+            const rightUnitW = CMP_PANEL_W * 2 + rightJambW * 2;
             const rightCenterX = CMP_RIGHT_START_X + CMP_PANEL_W;
-            const rightParapet = new THREE.Mesh(new THREE.BoxGeometry(unitW + 0.04, CMP_PARAPET_H, 0.16), matPlaster);
+            const rightParapet = new THREE.Mesh(new THREE.BoxGeometry(rightUnitW + 0.04, CMP_PARAPET_H, 0.16), matPlaster);
             rightParapet.position.set(rightCenterX, CMP_PARAPET_H / 2, CMP_Z);
             rightParapet.castShadow = true;
             groupCompareRoot.add(rightParapet);
 
-            const rightCoping = new THREE.Mesh(new THREE.BoxGeometry(unitW + 0.08, COPING_H, 0.21), matCoping);
+            const rightCoping = new THREE.Mesh(new THREE.BoxGeometry(rightUnitW + 0.08, COPING_H, 0.21), matCoping);
             rightCoping.position.set(rightCenterX, CMP_PARAPET_H + COPING_H / 2, CMP_Z);
             groupCompareRoot.add(rightCoping);
 
@@ -1715,20 +1747,20 @@
             plaque.position.set(rightCenterX, 0.48, CMP_Z + 0.083);
             groupCompareRoot.add(plaque);
 
-            const rightBotY = CMP_RAIL_Y + RAIL_H + 0.008;
-            const rightTopY = rightBotY + CMP_PANEL_H + 0.008;
-            addRailBox(groupCompareRoot, unitW + 0.04, RAIL_H, RAIL_D, rightCenterX, CMP_RAIL_Y + RAIL_H / 2, CMP_Z);
-            addRailBox(groupCompareRoot, unitW + 0.04, RAIL_H, RAIL_D, rightCenterX, rightTopY + RAIL_H / 2, CMP_Z);
+            const rightBotY = CMP_RAIL_Y + RAIL_H + 0.004;
+            const rightTopY = rightBotY + CMP_PANEL_H + 0.004;
+            addRailBox(groupCompareRoot, rightUnitW, RAIL_H, RAIL_D, rightCenterX, CMP_RAIL_Y + RAIL_H / 2, CMP_Z);
+            addRailBox(groupCompareRoot, rightUnitW, RAIL_H, RAIL_D, rightCenterX, rightTopY + RAIL_H / 2, CMP_Z);
 
             const rightFullH = (rightTopY + RAIL_H) - CMP_RAIL_Y;
-            [-(unitW + 0.04) / 2 + 0.018, (unitW + 0.04) / 2 - 0.018].forEach(ox => {
-                const j = new THREE.Mesh(new THREE.BoxGeometry(0.036, rightFullH, RAIL_D), matAluminum);
-                j.position.set(rightCenterX + ox, CMP_RAIL_Y + rightFullH / 2, CMP_Z);
+            [CMP_RIGHT_START_X - rightJambW / 2, CMP_RIGHT_START_X + CMP_PANEL_W * 2 + rightJambW / 2].forEach(jx => {
+                const j = new THREE.Mesh(new THREE.BoxGeometry(rightJambW, rightFullH, RAIL_D), matAluminum);
+                j.position.set(jx, CMP_RAIL_Y + rightFullH / 2, CMP_Z);
                 groupCompareRoot.add(j);
             });
 
             for (let i = 0; i < 2; i++) {
-                const p = buildProGoldPanel(CMP_PANEL_W - 0.004, CMP_PANEL_H, i === 0, true, false);
+                const p = buildProGoldPanel(CMP_PANEL_W - 0.002, CMP_PANEL_H, i === 0, true, false);
                 p.group.position.set(CMP_RIGHT_START_X + i * CMP_PANEL_W, rightBotY, CMP_Z);
                 groupCompareRoot.add(p.group);
                 cmpRightPanels.push(p.group);
@@ -1834,8 +1866,9 @@
                 grp.visible = showLeaks;
                 if (showLeaks) {
                     grp.children.forEach(drop => {
+                        if (drop.userData.isStatic) return;
                         drop.position.y -= drop.userData.speed * dt;
-                        if (drop.position.y < 0.08) drop.position.y = 1.35;
+                        if (drop.position.y < 0.08) drop.position.y = 1.38;
                     });
                 }
             });
@@ -1854,9 +1887,12 @@
             if (cmpLeftHandle) cmpLeftHandle.rotation.z = -smoothstep(0, 0.08, p) * (Math.PI / 2);
             if (cmpRightHandle) cmpRightHandle.rotation.z = -smoothstep(0, 0.08, p) * (Math.PI / 2);
 
-            const windRattle = (weatherBlend > 0.1 && p < 0.05)
-                ? Math.sin(weatherTime * 15) * 0.0045 * weatherBlend
-                : 0;
+            // Realistic gusty wind vibration on Çıtalı panels (visible even from front view, subtle & non-exaggerated)
+            const gustEnv = 0.55 + 0.45 * Math.sin(weatherTime * 2.1);
+            const windActive = (weatherBlend > 0.1 && p < 0.05) ? weatherBlend * gustEnv : 0;
+            const windRattleY = windActive * (Math.sin(weatherTime * 19) * 0.015 + Math.sin(weatherTime * 31) * 0.006);
+            const windShakeX = windActive * Math.sin(weatherTime * 23) * 0.0038;
+            const windFlexZ = windActive * Math.sin(weatherTime * 17) * 0.0075;
 
             const applyLongSet = (panelArr, isCitaliSet) => {
                 for (let i = 0; i < panelArr.length; i++) {
@@ -1868,16 +1904,21 @@
                     const swingT = smoothstep(midT, endT, longP);
 
                     let posX = THREE.MathUtils.lerp(LONG_CLOSED_X[i], LONG_STACK_X[i], slideT);
+                    let posZ = Z_CORNER;
                     let rotY = -swingT * (Math.PI * 0.48);
 
                     if (contaPoseBlend > 0.001 && i === 1 && p < 0.02) {
                         rotY = THREE.MathUtils.lerp(rotY, -0.66, contaPoseBlend);
                     }
-                    if (isCitaliSet && windRattle !== 0) {
-                        rotY += windRattle * (i % 2 === 0 ? 1 : -0.8);
+                    if (isCitaliSet && windActive > 0) {
+                        const phase = i % 2 === 0 ? 1 : -0.85;
+                        rotY += windRattleY * phase;
+                        posX += windShakeX * phase;
+                        posZ += windFlexZ * phase;
                     }
 
                     panelArr[i].position.x = posX;
+                    panelArr[i].position.z = posZ;
                     panelArr[i].rotation.y = rotY;
                 }
             };
@@ -1893,13 +1934,18 @@
                     const slideT = smoothstep(startT, midT, shortP);
                     const swingT = smoothstep(midT, endT, shortP);
 
-                    const posZ = THREE.MathUtils.lerp(SHORT_CLOSED_Z[i], SHORT_STACK_Z[i], slideT);
+                    let posX = X_CORNER;
+                    let posZ = THREE.MathUtils.lerp(SHORT_CLOSED_Z[i], SHORT_STACK_Z[i], slideT);
                     let rotY = Math.PI / 2 + swingT * (Math.PI * 0.48);
 
-                    if (isCitaliSet && windRattle !== 0) {
-                        rotY += windRattle * 0.9;
+                    if (isCitaliSet && windActive > 0) {
+                        const phase = i % 2 === 0 ? 1 : -0.85;
+                        rotY += windRattleY * phase;
+                        posX += windFlexZ * phase;
+                        posZ += windShakeX * phase;
                     }
 
+                    panelArr[i].position.x = posX;
                     panelArr[i].position.z = posZ;
                     panelArr[i].rotation.y = rotY;
                 }
@@ -1918,17 +1964,22 @@
 
                     const closedX = startX + i * CMP_PANEL_W;
                     const stackX = startX + i * STACK_STEP;
-                    const posX = THREE.MathUtils.lerp(closedX, stackX, slideT);
+                    let posX = THREE.MathUtils.lerp(closedX, stackX, slideT);
+                    let posZ = CMP_Z;
                     let rotY = -swingT * (Math.PI * 0.48);
 
                     if (contaPoseBlend > 0.001 && i === 0 && p < 0.02) {
                         rotY = THREE.MathUtils.lerp(rotY, -0.58, contaPoseBlend);
                     }
-                    if (isCitaliSet && windRattle !== 0) {
-                        rotY += windRattle;
+                    if (isCitaliSet && windActive > 0) {
+                        const phase = i === 0 ? 1 : -0.85;
+                        rotY += windRattleY * phase;
+                        posX += windShakeX * phase;
+                        posZ += windFlexZ * phase;
                     }
 
                     panelArr[i].position.x = posX;
+                    panelArr[i].position.z = posZ;
                     panelArr[i].rotation.y = rotY;
                 }
             };
@@ -2004,12 +2055,13 @@
 
             const isMobile = window.innerWidth < 640;
             const cardW = card.offsetWidth || 300;
-            const cardH = card.offsetHeight || 130;
+            const cardH = card.offsetHeight || 110;
 
             let cardX, cardY;
             if (isMobile) {
                 cardX = (window.innerWidth - cardW) / 2;
-                cardY = isBadWeather ? 218 : 140;
+                // Keep cleanly below the slim top bar without overlapping the 3D balcony
+                cardY = isBadWeather ? 156 : 84;
             } else {
                 cardX = Math.min(window.innerWidth - cardW - 24, Math.max(255, pt.x + 48));
                 cardY = Math.min(window.innerHeight - cardH - 190, Math.max(82, pt.y - cardH / 2));
@@ -2045,59 +2097,60 @@
             const mob = isPortraitMobile();
 
             if (activeSystem === 'compare') {
-                const distMul = mob ? 1.48 : 1.0;
-                const yShift = mob ? 0.16 : 0.0;
+                const distMul = mob ? 1.62 : 1.0;
+                const yShift = mob ? 0.06 : 0.0;
                 if (key === 'handle') {
                     return {
-                        pos: new THREE.Vector3(0.0, 1.56 + yShift, 2.35 * distMul),
-                        target: new THREE.Vector3(0.0, 1.52 + yShift, CMP_Z)
+                        pos: new THREE.Vector3(0.0, 1.54 + yShift, 2.55 * distMul),
+                        target: new THREE.Vector3(0.0, 1.50 + yShift, CMP_Z)
                     };
                 }
                 if (key === 'rollers') {
                     return {
-                        pos: new THREE.Vector3(0.0, 1.08 + yShift, 2.05 * distMul),
+                        pos: new THREE.Vector3(0.0, 1.06 + yShift, 2.20 * distMul),
                         target: new THREE.Vector3(0.0, 0.96 + yShift, CMP_Z)
                     };
                 }
                 if (key === 'seal') {
                     return {
-                        pos: new THREE.Vector3(0.0, 1.64 + yShift, 2.15 * distMul),
-                        target: new THREE.Vector3(0.0, 1.58 + yShift, CMP_Z)
+                        pos: new THREE.Vector3(0.0, 1.60 + yShift, 2.35 * distMul),
+                        target: new THREE.Vector3(0.0, 1.56 + yShift, CMP_Z)
                     };
                 }
                 return {
-                    pos: new THREE.Vector3(0.0, 1.68 + yShift, 3.35 * distMul),
-                    target: new THREE.Vector3(0.0, 1.48 + yShift, CMP_Z)
+                    pos: new THREE.Vector3(0.0, 1.62 + yShift, 3.65 * distMul),
+                    target: new THREE.Vector3(0.0, 1.44 + yShift, CMP_Z)
                 };
             }
 
-            const distMul = mob ? 1.38 : 1.0;
-            const yShift = mob ? 0.14 : 0.0;
+            const distMul = mob ? 1.52 : 1.0;
+            const yShift = mob ? 0.04 : 0.0;
 
             if (key === 'handle') {
                 const hx = LONG_CLOSED_X[0] + LONG_PANEL_W - 0.02;
                 return {
-                    pos: new THREE.Vector3(hx + 0.12, 1.58 + yShift, Z_CORNER + 1.05 * distMul),
-                    target: new THREE.Vector3(hx, 1.54 + yShift, Z_CORNER)
+                    pos: new THREE.Vector3(hx + 0.12, 1.56 + yShift, Z_CORNER + 1.15 * distMul),
+                    target: new THREE.Vector3(hx, 1.52 + yShift, Z_CORNER)
                 };
             }
             if (key === 'rollers') {
                 const rx = LONG_CLOSED_X[1] + 0.15;
                 return {
-                    pos: new THREE.Vector3(rx + 0.18, 1.05 + yShift, Z_CORNER + 0.92 * distMul),
+                    pos: new THREE.Vector3(rx + 0.18, 1.04 + yShift, Z_CORNER + 1.02 * distMul),
                     target: new THREE.Vector3(rx, 0.96 + yShift, Z_CORNER)
                 };
             }
             if (key === 'seal') {
-                const sx = LONG_CLOSED_X[2];
+                const openEdgeX = LONG_CLOSED_X[1] + LONG_PANEL_W * Math.cos(-0.66);
+                const openEdgeZ = Z_CORNER - LONG_PANEL_W * Math.sin(-0.66);
                 return {
-                    pos: new THREE.Vector3(sx + 0.28, 1.72 + yShift, Z_CORNER + 1.05 * distMul),
-                    target: new THREE.Vector3(sx - 0.04, 1.66 + yShift, Z_CORNER + 0.08)
+                    pos: new THREE.Vector3(openEdgeX + 0.38, 1.72 + yShift, openEdgeZ + 0.96 * distMul),
+                    target: new THREE.Vector3(openEdgeX + 0.04, 1.68 + yShift, openEdgeZ - 0.04)
                 };
             }
             return {
-                pos: new THREE.Vector3(-1.35 * distMul, 2.05 + yShift, 3.15 * distMul),
-                target: new THREE.Vector3(0.05, 1.42 + yShift, 0.0)
+                pos: new THREE.Vector3(-1.35 * distMul, 1.98 + yShift, 3.30 * distMul),
+                target: new THREE.Vector3(0.05, 1.38 + yShift, 0.0)
             };
         }
 
@@ -2140,16 +2193,26 @@
                 document.getElementById('compare-card-title').textContent = info.title;
                 document.getElementById('compare-left-desc').textContent = info.left;
                 document.getElementById('compare-right-desc').textContent = info.right;
+                if (window.innerWidth < 640) {
+                    cmpCard.style.top = isBadWeather ? '156px' : '84px';
+                } else {
+                    cmpCard.style.top = '';
+                }
                 cmpCard.classList.remove('callout-hidden');
             } else {
                 document.getElementById('compare-card').classList.add('callout-hidden');
-                activeCalloutKey = key;
-                const dict = activeSystem === 'citali' ? CALLOUTS_CITALI : CALLOUTS_PROGOLD;
-                const info = dict[key];
-                if (info) {
-                    document.getElementById('callout-title').textContent = info.title;
-                    document.getElementById('callout-desc').textContent = info.desc;
-                    document.getElementById('callout-tag').textContent = info.tag;
+                // On mobile, keep overview unobstructed unless user taps a specific detail button
+                if (isPortraitMobile() && key === 'overview') {
+                    activeCalloutKey = null;
+                } else {
+                    activeCalloutKey = key;
+                    const dict = activeSystem === 'citali' ? CALLOUTS_CITALI : CALLOUTS_PROGOLD;
+                    const info = dict[key];
+                    if (info) {
+                        document.getElementById('callout-title').textContent = info.title;
+                        document.getElementById('callout-desc').textContent = info.desc;
+                        document.getElementById('callout-tag').textContent = info.tag;
+                    }
                 }
             }
 
@@ -2232,14 +2295,42 @@
         }
 
         function setGlassTint(tintKey) {
-            const tints = {
-                clear:  { hex: 0xe6f2f5, opacity: 0.30 },
-                smoked: { hex: 0x3b444f, opacity: 0.46 },
-                bronze: { hex: 0x6b5344, opacity: 0.44 }
-            };
-            const t = tints[tintKey] || tints.clear;
-            matGlass.color.setHex(t.hex);
-            matGlass.opacity = t.opacity;
+            if (tintKey === 'smoked') {
+                // Füme Cam (One-way privacy effect):
+                // Inside looking out: light smoked darkening, outside view stays clear
+                matGlassInside.color.setHex(0x20262e);
+                matGlassInside.opacity = 0.34;
+                matGlassInside.metalness = 0.05;
+                matGlassInside.roughness = 0.06;
+                matGlassInside.envMapIntensity = 0.85;
+
+                // Outside looking in: dark reflective mirror-like privacy glass, interior hidden
+                matGlassOutside.color.setHex(0x14181f);
+                matGlassOutside.opacity = 0.94;
+                matGlassOutside.metalness = 0.68;
+                matGlassOutside.roughness = 0.05;
+                matGlassOutside.envMapIntensity = 1.9;
+
+                matGlassEdge.color.setHex(0x2b323c);
+            } else {
+                // Şeffaf Cam: crystal clear from both inside and outside
+                matGlassInside.color.setHex(0xe6f2f5);
+                matGlassInside.opacity = 0.28;
+                matGlassInside.metalness = 0.04;
+                matGlassInside.roughness = 0.05;
+                matGlassInside.envMapIntensity = 1.0;
+
+                matGlassOutside.color.setHex(0xe6f2f5);
+                matGlassOutside.opacity = 0.30;
+                matGlassOutside.metalness = 0.06;
+                matGlassOutside.roughness = 0.05;
+                matGlassOutside.envMapIntensity = 1.1;
+
+                matGlassEdge.color.setHex(0x8fb5b0);
+            }
+
+            matGlassInside.needsUpdate = true;
+            matGlassOutside.needsUpdate = true;
 
             document.querySelectorAll('.tint-btn').forEach(btn => {
                 const active = btn.dataset.tint === tintKey;
@@ -2336,38 +2427,38 @@
                 if (isPlaying && openProgress >= 0.99) playDirection = -1;
                 if (isPlaying && openProgress <= 0.01) playDirection = 1;
                 targetProgress = null;
-                updatePlayIcons();
-            });
-
-            const slider = document.getElementById('open-slider');
-            slider.addEventListener('input', (e) => {
-                isPlaying = false;
-                isContaPose = false;
-                targetProgress = null;
-                updatePlayIcons();
-                openProgress = parseFloat(e.target.value) / 100;
-                updateKinematics(openProgress);
-            });
-
-            const btnWeather = document.getElementById('btn-weather');
-            btnWeather.addEventListener('click', () => {
+            const toggleWeather = () => {
                 ensureWeatherAssets();
                 isBadWeather = !isBadWeather;
-                btnWeather.classList.toggle('bg-sky-500/30', isBadWeather);
-                btnWeather.classList.toggle('border-sky-400/60', isBadWeather);
+                [document.getElementById('btn-weather'), document.getElementById('btn-weather-mob')].forEach(b => {
+                    if (!b) return;
+                    b.classList.toggle('bg-sky-500/30', isBadWeather);
+                    b.classList.toggle('border-sky-400/60', isBadWeather);
+                });
                 if (isBadWeather) {
                     isPlaying = false;
                     isContaPose = false;
                     targetProgress = 0;
                     updatePlayIcons();
                 }
+                const cmpCard = document.getElementById('compare-card');
+                if (window.innerWidth < 640 && cmpCard) {
+                    cmpCard.style.top = isBadWeather ? '156px' : '84px';
+                }
                 updateWeatherHUD();
-            });
+            };
+
+            const btnWeather = document.getElementById('btn-weather');
+            const btnWeatherMob = document.getElementById('btn-weather-mob');
+            if (btnWeather) btnWeather.addEventListener('click', toggleWeather);
+            if (btnWeatherMob) btnWeatherMob.addEventListener('click', toggleWeather);
 
             const drawer = document.getElementById('settings-drawer');
-            document.getElementById('btn-settings').addEventListener('click', () => {
-                drawer.classList.toggle('hidden');
-            });
+            const toggleSettings = () => drawer.classList.toggle('hidden');
+            const btnSettings = document.getElementById('btn-settings');
+            const btnSettingsMob = document.getElementById('btn-settings-mob');
+            if (btnSettings) btnSettings.addEventListener('click', toggleSettings);
+            if (btnSettingsMob) btnSettingsMob.addEventListener('click', toggleSettings);
             document.getElementById('btn-close-settings').addEventListener('click', () => {
                 drawer.classList.add('hidden');
             });
