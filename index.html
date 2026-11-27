@@ -1,1 +1,2599 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>USTA CAM BALKON — PRO GOLD 8mm 3D İnceleme</title>
+    <!-- Preconnect for Faster Mobile Loading -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- Three.js Import Map (jsDelivr ES Modules) -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #6fa3d2;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+
+        /* Dark Anthracite Glassmorphism HUD */
+        .glass-panel {
+            background: rgba(24, 28, 34, 0.84);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 34px rgba(10, 15, 25, 0.28);
+        }
+
+        /* Sleek Range Slider */
+        input[type="range"].pro-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"].pro-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 10px rgba(249, 115, 22, 0.6);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].pro-slider::-webkit-slider-thumb:active {
+            transform: scale(1.16);
+        }
+        input[type="range"].pro-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 10px rgba(249, 115, 22, 0.6);
+            cursor: pointer;
+        }
+
+        .fade-out {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* Pulsing 3D Callout Target Dot */
+        @keyframes pulseRing {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(2.6); opacity: 0; }
+        }
+        .pulse-ring {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        /* Callout Card Entrance */
+        #callout-card {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        #callout-card.callout-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(6px) scale(0.97);
+        }
+
+        /* Side-by-Side Comparison Floating 3D Badges & Card */
+        .cmp-3d-badge {
+            transition: opacity 0.2s ease;
+            transform: translate(-50%, -100%);
+        }
+        #compare-card {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        #compare-card.callout-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 6px) scale(0.97);
+        }
+    </style>
+</head>
+<body class="text-white antialiased">
+
+    <!-- 3D WebGL Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- 3D-Anchored Callout SVG Layer (Target Dot + Connector Line) -->
+    <svg id="callout-svg" class="fixed inset-0 w-full h-full z-20 pointer-events-none hidden">
+        <line id="callout-line" x1="0" y1="0" x2="0" y2="0" stroke="rgba(249, 115, 22, 0.85)" stroke-width="1.75" stroke-dasharray="4 3" stroke-linecap="round"/>
+        <circle id="callout-pulse" cx="0" cy="0" r="8" fill="none" stroke="#f97316" stroke-width="2" class="pulse-ring"/>
+        <circle id="callout-dot-outer" cx="0" cy="0" r="6.5" fill="#f97316" stroke="#ffffff" stroke-width="2"/>
+        <circle id="callout-dot-inner" cx="0" cy="0" r="2.2" fill="#ffffff"/>
+    </svg>
+
+    <!-- 3D-Anchored Floating Info Bubble (Baloncuk) -->
+    <div id="callout-card" class="callout-hidden fixed z-30 glass-panel rounded-2xl p-3 sm:p-4 w-[calc(100%-1.5rem)] max-w-[330px] sm:w-[310px] border-orange-500/40">
+        <div class="flex items-start justify-between gap-2 mb-1">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.9)] shrink-0"></span>
+                <h3 id="callout-title" class="text-xs sm:text-[13px] font-bold text-white tracking-wide leading-tight">Özellik</h3>
+            </div>
+            <button id="callout-close" aria-label="Bilgiyi Kapat"
+                class="text-slate-400 hover:text-white p-1 -m-1 rounded-lg hover:bg-white/10 transition shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <p id="callout-desc" class="text-[11px] sm:text-xs text-slate-200 leading-snug sm:leading-relaxed"></p>
+        <div id="callout-badge" class="mt-2 pt-1.5 border-t border-white/10 flex items-center gap-1.5 text-[10px] font-medium text-orange-400">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span id="callout-tag">Usta Cam Balkon • PRO GOLD Standart Donanım</span>
+        </div>
+    </div>
+
+    <!-- 3D-Tracked Side-by-Side Comparison Badges (Visible only in Compare Mode) -->
+    <div id="cmp-label-left" class="cmp-3d-badge hidden fixed z-20 pointer-events-none">
+        <div class="glass-panel rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 border-rose-400/50 flex items-center gap-1.5 whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+            <span class="text-[10px] sm:text-xs font-bold text-rose-100">Standart Çıtalı Sistem</span>
+        </div>
+    </div>
+    <div id="cmp-label-right" class="cmp-3d-badge hidden fixed z-20 pointer-events-none">
+        <div class="glass-panel rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 border-orange-500/60 flex items-center gap-1.5 whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.9)] shrink-0"></span>
+            <span class="text-[10px] sm:text-xs font-bold text-white">Usta Cam Balkon • PRO GOLD</span>
+        </div>
+    </div>
+
+    <!-- Subtle Bad Weather & Indoor Thermal Comfort HUD (Visible only in Rain/Wind Mode) -->
+    <div id="weather-hud" class="hidden fixed left-1/2 -translate-x-1/2 top-[134px] sm:top-4 z-20 glass-panel rounded-2xl px-3 py-2 w-[calc(100%-1.5rem)] max-w-[390px] border-sky-400/35 pointer-events-none">
+        <div class="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] pb-1.5 mb-1.5 border-b border-white/10">
+            <div class="flex items-center gap-1.5 text-sky-300 font-semibold">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                </svg>
+                <span>Kötü Hava Simülasyonu</span>
+            </div>
+            <span class="text-slate-300 font-medium">Dış Hava: <strong class="text-sky-200">4°C • Yağışlı</strong></span>
+        </div>
+        <div id="weather-hud-body" class="grid grid-cols-2 gap-2 text-[10px] sm:text-[11px]"></div>
+    </div>
+
+    <!-- Side-by-Side Comparison Explanation Card (Compact 2-Column) -->
+    <div id="compare-card" class="callout-hidden fixed left-1/2 -translate-x-1/2 top-[134px] sm:top-4 z-30 glass-panel rounded-2xl p-2.5 sm:p-3.5 w-[calc(100%-1.5rem)] max-w-[440px] border-orange-500/40">
+        <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-white/10">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+                <h3 id="compare-card-title" class="text-[11px] sm:text-xs font-bold text-white tracking-wide">Yapısal Fark Karşılaştırması</h3>
+            </div>
+            <button id="compare-card-close" aria-label="Karşılaştırma Bilgisini Kapat"
+                class="text-slate-400 hover:text-white p-1 -m-1 rounded-lg hover:bg-white/10 transition shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[10px] sm:text-[11px] leading-snug">
+            <div class="rounded-xl bg-rose-500/10 border border-rose-400/25 p-2">
+                <span class="block font-bold text-rose-300 mb-0.5">Çıtalı Sistem</span>
+                <p id="compare-left-desc" class="text-slate-200"></p>
+            </div>
+            <div class="rounded-xl bg-orange-500/15 border border-orange-400/35 p-2">
+                <span class="block font-bold text-orange-300 mb-0.5">Usta Cam Balkon • PRO GOLD</span>
+                <p id="compare-right-desc" class="text-slate-100"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 z-50 bg-[#e8eef5] flex flex-col items-center justify-center gap-3 transition-opacity duration-300">
+        <div class="w-10 h-10 rounded-full border-4 border-slate-300 border-t-orange-500 animate-spin"></div>
+        <p class="text-xs font-semibold text-slate-600 tracking-wide">Usta Cam Balkon 3D Sahne Hazırlanıyor...</p>
+    </div>
+
+    <!-- Error Message Box (Fallback if WebGL fails) -->
+    <div id="error-box" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl p-5 max-w-sm w-full text-center border-rose-500/40">
+            <h3 class="text-sm font-bold text-rose-400 mb-1.5">3D Görüntüleyici Başlatılamadı</h3>
+            <p id="error-text" class="text-xs text-slate-200 leading-relaxed"></p>
+        </div>
+    </div>
+
+    <!-- Top-Left Brand Badge & Simple System Switcher -->
+    <header class="fixed top-3 left-3 sm:top-4 sm:left-4 z-30 pointer-events-none">
+        <div class="glass-panel rounded-2xl p-2 sm:p-2.5 pointer-events-auto flex flex-col gap-1.5 w-[198px] sm:w-[232px]">
+            <div class="px-1.5 pt-0.5 flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <!-- Usta Cam Balkon Faceted Orange Pyramid Logo Mark -->
+                    <span class="w-6 h-6 rounded-lg bg-white flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 32 32" fill="none">
+                            <polygon points="16,4 4,27 16,20" fill="#b45309"/>
+                            <polygon points="16,4 28,27 16,20" fill="#f59e0b"/>
+                            <polygon points="4,27 28,27 16,20" fill="#ea580c"/>
+                            <polyline points="4,27 16,4 28,27" stroke="#111827" stroke-width="2" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <h1 id="brand-title" class="text-[10.5px] sm:text-[11.5px] font-bold tracking-[0.08em] text-white truncate">USTA CAM BALKON</h1>
+                        <span id="brand-sub" class="block text-[9px] text-orange-300 font-medium truncate">PRO GOLD • Kasetli Seri</span>
+                    </div>
+                </div>
+                <span class="text-[9px] font-semibold text-slate-400 shrink-0">8mm</span>
+            </div>
+
+            <!-- Easy Customer System Switcher -->
+            <div class="flex flex-col gap-1">
+                <button data-system="citali" class="sys-btn w-full text-left px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0"></span>
+                    <span class="truncate">Çıtalı Cam Balkon</span>
+                </button>
+                <button data-system="progold" class="sys-btn w-full text-left px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-semibold bg-orange-500 text-white transition flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+                    <span class="truncate">Usta Cam Balkon • Kasetli</span>
+                </button>
+                <button data-system="compare" class="sys-btn w-full text-left px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                    </svg>
+                    <span class="truncate">İki Sistemi Karşılaştır</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Top-Right Weather Test Toggle, Settings Toggle & Collapsible Drawer -->
+    <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 flex flex-col items-end gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Bad Weather / Rain & Wind Test Button -->
+            <button id="btn-weather" aria-label="Kötü Hava Şartı Testi"
+                class="glass-panel rounded-2xl px-3 py-2.5 flex items-center gap-1.5 text-xs font-medium text-slate-100 hover:bg-slate-800/90 active:scale-95 transition">
+                <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 19v2m4-2v2m4-2v2"/>
+                </svg>
+                <span class="text-[11px] sm:text-xs whitespace-nowrap">Kötü Hava</span>
+            </button>
+
+            <button id="btn-settings" aria-label="Görünüm Ayarları"
+                class="glass-panel rounded-2xl px-3 sm:px-3.5 py-2.5 flex items-center gap-2 text-xs font-medium text-slate-100 hover:bg-slate-800/90 active:scale-95 transition">
+                <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span class="hidden sm:inline">Görünüm</span>
+            </button>
+        </div>
+
+        <!-- Collapsible Settings Panel -->
+        <div id="settings-drawer" class="hidden glass-panel rounded-2xl p-4 w-64 sm:w-72 flex flex-col gap-3.5 text-xs">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <span class="font-semibold text-slate-100">Görünüm &amp; Kontrol</span>
+                <button id="btn-close-settings" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- X-Ray Mechanism Toggle -->
+            <label class="flex items-center justify-between cursor-pointer select-none py-0.5">
+                <div>
+                    <span class="font-medium text-slate-100 block">Mekanizma (X-Ray)</span>
+                    <span class="text-[10px] text-slate-400">Ray içi tekerlek ve kilit milleri</span>
+                </div>
+                <input id="toggle-xray" type="checkbox" class="sr-only peer">
+                <div class="relative w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-orange-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+
+            <!-- Opening Mode Selector (Tümü / Uzun / Kısa) -->
+            <div class="pt-1 border-t border-white/10">
+                <span class="font-medium text-slate-200 block mb-2">Açılma Modu</span>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button data-mode="all" class="mode-btn px-2 py-1.5 rounded-xl font-semibold text-[11px] bg-orange-500 text-white transition">Tümü</button>
+                    <button data-mode="long" class="mode-btn px-2 py-1.5 rounded-xl font-medium text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition">Uzun</button>
+                    <button data-mode="short" class="mode-btn px-2 py-1.5 rounded-xl font-medium text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition">Kısa</button>
+                </div>
+            </div>
+
+            <!-- Glass Tint Selector -->
+            <div class="pt-1 border-t border-white/10">
+                <span class="font-medium text-slate-200 block mb-2">8mm Temperli Cam Rengi</span>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button data-tint="clear" class="tint-btn px-2 py-1.5 rounded-xl font-semibold text-[11px] bg-orange-500 text-white transition">Şeffaf</button>
+                    <button data-tint="smoked" class="tint-btn px-2 py-1.5 rounded-xl font-medium text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition">Füme</button>
+                    <button data-tint="bronze" class="tint-btn px-2 py-1.5 rounded-xl font-medium text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition">Bronz</button>
+                </div>
+            </div>
+
+            <!-- Çıtalı System Strip Variant Selector (Anthracite Aluminum default vs Plastic) -->
+            <div class="pt-1 border-t border-white/10">
+                <span class="font-medium text-slate-200 block mb-2">Çıtalı Sistem Ara Çıta Tipi</span>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button data-citamat="aluminum" class="cita-mat-btn px-2 py-1.5 rounded-xl font-semibold text-[11px] bg-orange-500 text-white transition">Antrasit Alüm.</button>
+                    <button data-citamat="plastic" class="cita-mat-btn px-2 py-1.5 rounded-xl font-medium text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition">Plastik Çıta</button>
+                </div>
+            </div>
+
+            <!-- Reset View -->
+            <button id="btn-reset" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] text-slate-200 font-medium transition flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                Kamerayı Sıfırla
+            </button>
+        </div>
+    </div>
+
+    <!-- Side Compact Zoom Controls (+ / -) -->
+    <div class="fixed right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5">
+        <button id="btn-zoom-in" aria-label="Yakınlaştır" title="Yakınlaştır"
+            class="glass-panel w-10 h-10 rounded-xl flex items-center justify-center text-slate-100 hover:text-orange-400 hover:bg-slate-800/90 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+            </svg>
+        </button>
+        <button id="btn-zoom-out" aria-label="Uzaklaştır" title="Uzaklaştır"
+            class="glass-panel w-10 h-10 rounded-xl flex items-center justify-center text-slate-100 hover:text-orange-400 hover:bg-slate-800/90 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Gesture Hint Pill (Fades out on first interaction) -->
+    <div id="gesture-hint" class="fixed bottom-44 sm:bottom-48 left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700">
+        <div class="glass-panel rounded-full px-4 py-1.5 text-[11px] text-slate-200 whitespace-nowrap flex items-center gap-2">
+            <span class="text-orange-400">✦</span>
+            <span>Döndür: Sürükle • Yaklaş: İki Parmak / Tekerlek</span>
+        </div>
+    </div>
+
+    <!-- Bottom Compact Floating Control Bar & Always-Visible Profile Color Picker -->
+    <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex flex-col gap-2">
+        <!-- Always-Visible Matte Profile Color Bar -->
+        <div class="glass-panel rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2">
+            <span class="text-[10px] sm:text-[11px] font-semibold text-slate-300 whitespace-nowrap shrink-0 pl-0.5">Profil:</span>
+            <div class="grid grid-cols-4 gap-1 sm:gap-1.5 flex-1">
+                <button data-profile="antrasit" class="profile-btn px-1.5 py-1.5 rounded-xl font-semibold text-[10px] sm:text-[11px] bg-orange-500 text-white transition flex items-center justify-center gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#2e343d] border border-white/50 shrink-0"></span>
+                    <span class="truncate">Antrasit</span>
+                </button>
+                <button data-profile="bronz" class="profile-btn px-1.5 py-1.5 rounded-xl font-medium text-[10px] sm:text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#5c4636] border border-white/50 shrink-0"></span>
+                    <span class="truncate">Bronz</span>
+                </button>
+                <button data-profile="vizon" class="profile-btn px-1.5 py-1.5 rounded-xl font-medium text-[10px] sm:text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#8f8276] border border-white/50 shrink-0"></span>
+                    <span class="truncate">Vizon</span>
+                </button>
+                <button data-profile="eloksal" class="profile-btn px-1.5 py-1.5 rounded-xl font-medium text-[10px] sm:text-[11px] bg-white/10 text-slate-200 hover:bg-white/20 transition flex items-center justify-center gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#bcc4cc] border border-white/50 shrink-0"></span>
+                    <span class="truncate">Eloksal</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-2.5 sm:p-3.5 flex flex-col gap-2.5">
+            <!-- Row 1: Play/Pause + Open/Close Slider -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <button id="btn-play" aria-label="Oynat veya Durdur"
+                    class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center shadow-lg shadow-orange-600/30 hover:brightness-110 active:scale-95 transition">
+                    <svg id="icon-play" class="w-4 h-4 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                </button>
+
+                <div class="flex-1 flex flex-col gap-1 min-w-0">
+                    <div class="flex items-center justify-between text-[11px] gap-2">
+                        <span id="stage-label" class="text-slate-300 font-medium truncate">Çift Kenar • Kapalı &amp; Kilitli</span>
+                        <span id="percent-label" class="font-bold text-orange-400 tabular-nums shrink-0">0%</span>
+                    </div>
+                    <input id="open-slider" type="range" min="0" max="100" step="0.2" value="0" class="pro-slider">
+                </div>
+            </div>
+
+            <!-- Row 2: 4 Feature & Camera Preset Buttons -->
+            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                <button data-cam="overview" class="cam-pill px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-semibold bg-orange-500 text-white transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                    <span id="cam-label-overview" class="truncate">Genel</span>
+                </button>
+
+                <button data-cam="handle" class="cam-pill px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                    </svg>
+                    <span id="cam-label-handle" class="truncate">İspanyolet</span>
+                </button>
+
+                <button data-cam="rollers" class="cam-pill px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414"/>
+                    </svg>
+                    <span id="cam-label-rollers" class="truncate">Tekerlek</span>
+                </button>
+
+                <button data-cam="seal" class="cam-pill px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-medium bg-white/10 text-slate-200 hover:bg-white/20 transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <span id="cam-label-seal" class="truncate">Conta Detayı</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Three.js Application Module -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+        // =========================================================================
+        // 1. ARCHITECTURAL DIMENSIONS & KINEMATIC CONSTANTS (Meters)
+        // =========================================================================
+        const PARAPET_H = 0.88;
+        const COPING_H = 0.024;
+        const BOTTOM_RAIL_Y = PARAPET_H + COPING_H; // 0.904
+        const RAIL_H = 0.066;
+        const RAIL_D = 0.074;
+
+        const PANEL_BOTTOM_Y = BOTTOM_RAIL_Y + RAIL_H + 0.008; // 0.978
+        const PANEL_H = 1.52;
+        const PANEL_TOP_Y = PANEL_BOTTOM_Y + PANEL_H; // 2.498
+        const TOP_RAIL_Y = PANEL_TOP_Y + 0.008; // 2.506
+
+        // L-Shape Layout:
+        const X_LEFT = -1.25;
+        const X_CORNER = 1.15;
+        const Z_CORNER = -0.55;
+        const Z_BACK = 0.72;
+
+        const JAMB_THICK = 0.036;
+        const CORNER_POST_W = 0.072;
+        const PANEL_GAP = 0.004;
+        const FRAME_THICK = 0.032;
+        const GLASS_THICK = 0.008; // 8mm tempered glass
+        const STACK_STEP = 0.064;  // Clean stacking pitch with zero clipping
+
+        // Long Side (4 panels, opening toward LEFT end X_LEFT, swinging inward +Z)
+        const LONG_CLEAR = (X_CORNER - CORNER_POST_W / 2) - (X_LEFT + JAMB_THICK);
+        const LONG_PITCH = LONG_CLEAR / 4;
+        const LONG_PANEL_W = LONG_PITCH - PANEL_GAP;
+        const LONG_START_X = X_LEFT + JAMB_THICK + 0.018;
+        const LONG_CLOSED_X = [0, 1, 2, 3].map(i => LONG_START_X + i * LONG_PITCH);
+        const LONG_STACK_X = [0, 1, 2, 3].map(i => LONG_START_X + i * STACK_STEP);
+
+        // Short Side (2 panels, opening toward SHORT-SIDE end Z_BACK, swinging inward -X)
+        const SHORT_CLEAR = (Z_BACK - JAMB_THICK) - (Z_CORNER + CORNER_POST_W / 2);
+        const SHORT_PITCH = SHORT_CLEAR / 2;
+        const SHORT_PANEL_W = SHORT_PITCH - PANEL_GAP;
+        const SHORT_START_Z = Z_BACK - JAMB_THICK - 0.022;
+        const SHORT_CLOSED_Z = [0, 1].map(i => SHORT_START_Z - i * SHORT_PITCH);
+        const SHORT_STACK_Z = [0, 1].map(i => SHORT_START_Z - i * STACK_STEP);
+
+        // Standard Çıtalı System thinner rail & baza dimensions
+        const CITA_RAIL_H = 0.044;
+        const CITA_RAIL_D = 0.050;
+        const CITA_PANEL_BOTTOM_Y = BOTTOM_RAIL_Y + CITA_RAIL_H + 0.006;
+        const CITA_PANEL_H = (TOP_RAIL_Y + RAIL_H - CITA_RAIL_H - 0.006) - CITA_PANEL_BOTTOM_Y;
+        const CITA_TOP_RAIL_Y = CITA_PANEL_BOTTOM_Y + CITA_PANEL_H + 0.006;
+
+        // Side-by-Side Comparison Stage Dimensions
+        const CMP_PANEL_W = 0.52;
+        const CMP_PANEL_H = 1.44;
+        const CMP_PARAPET_H = 0.88;
+        const CMP_RAIL_Y = CMP_PARAPET_H + COPING_H;
+        const CMP_LEFT_START_X = -1.26; // Standard Çıtalı unit (Left)
+        const CMP_RIGHT_START_X = 0.22; // Usta Cam Balkon PRO GOLD unit (Right)
+        const CMP_Z = 0.0;
+
+        // =========================================================================
+        // 2. APPLICATION STATE & REFERENCES
+        // =========================================================================
+        let renderer, scene, camera, controls;
+        let activeSystem = 'progold'; // 'progold' | 'citali' | 'compare'
+        let openProgress = 0;         // 0.0 to 1.0
+        let targetProgress = null;
+        let openMode = 'all';         // 'all' | 'long' | 'short'
+        let isPlaying = false;
+        let playDirection = 1;
+        let playPauseTimer = 0;
+        let camTransition = null;
+        let userInteracted = false;
+        let activeCalloutKey = null;
+        let isContaPose = false;
+        let contaPoseBlend = 0;
+        let isXRayEnabled = false;
+
+        // Lazy-Initialization Flags (Fast Initial Load)
+        let citaliBuilt = false;
+        let compareBuilt = false;
+        let weatherAssetsBuilt = false;
+
+        // Cached Shared Textures (Drawn once, reused everywhere)
+        let cachedBrandingTex = null;
+        let cachedHandleLogoTex = null;
+
+        // Bad Weather Simulation State
+        let isBadWeather = false;
+        let weatherBlend = 0;
+        let weatherTime = 0;
+        let rainLines = null;
+        let rainPositions = null;
+        let rainVelocities = null;
+        let hemiLight = null, keyLight = null, fillLight = null, studioFloorMat = null;
+        let skyDomeMat = null, stormSkyMat = null;
+        const citaStripMeshes = [];
+        const citaLeakGroups = [];
+
+        // Root 3D Stage Groups
+        let groupProGoldRoot = null;
+        let groupCitaliRoot = null;
+        let groupCompareRoot = null;
+        let sharedArchitectureGroup = null;
+
+        // Animated 3D References — PRO GOLD
+        const longPanels = [];
+        const shortPanels = [];
+        let handleLeverLong = null;
+        let handleLeverShort = null;
+        const lockRodMeshes = [];
+
+        // Animated 3D References — STANDART ÇITALI
+        const citaliLongPanels = [];
+        const citaliShortPanels = [];
+        let citaliHandleLeverLong = null;
+        let citaliHandleLeverShort = null;
+
+        // Animated 3D References — SIDE-BY-SIDE COMPARISON
+        const cmpLeftPanels = [];  // Standart Çıtalı (2 panels)
+        const cmpRightPanels = []; // Usta Cam Balkon PRO GOLD (2 panels)
+        let cmpLeftHandle = null;
+        let cmpRightHandle = null;
+
+        // Shared Materials
+        let matAluminum, matAluminumXray, matGlass, matGlassEdge, matEPDM;
+        let matOrangeWheel, matCitaliWheel, matSteel, matBlackHardware, matCheapHandle;
+        let matPlasticCita, matThinAluCita, matRainDrop;
+        let activeCitaMatType = 'aluminum'; // 'aluminum' (default) | 'plastic'
+        const railShellMeshes = [];
+
+        // =========================================================================
+        // 3. FEATURE CALLOUT DATA & COMPARISON DESCRIPTIONS
+        // =========================================================================
+        const CALLOUTS_PROGOLD = {
+            overview: {
+                title: 'Usta Cam Balkon • PRO GOLD 8mm Sistem',
+                desc: 'Her cam kanat 4 taraftan kalın alüminyum kasa profiliyle çevrilidir. Usta Cam Balkon mühendisliğiyle üretilen sistemde hem uzun hem kısa kenarda bağımsız ispanyolet kilit kolu yer alır.',
+                tag: 'Usta Cam Balkon • 4 Mevsim Yalıtım',
+                anchor: () => new THREE.Vector3(0.05, 1.72, Z_CORNER)
+            },
+            handle: {
+                title: 'Çift Yönlü İspanyolet Kilit Kolu',
+                desc: 'Üstten ve alttan kilitleme milleriyle yüksek güvenlik ve tam baskılı sızdırmazlık sağlar. Kısa kenar bitimindeki kilit kolu sayesinde bu 2 kanat bağımsız açılarak havalandırma ve temizlik kolaylığı sunar.',
+                tag: 'Usta Cam Balkon • Üst & Alt Baskılı Güvenlik Kilidi',
+                anchor: () => new THREE.Vector3(LONG_CLOSED_X[0] + LONG_PANEL_W - 0.016, PANEL_BOTTOM_Y + 0.62, Z_CORNER + 0.036)
+            },
+            rollers: {
+                title: '1,5 Kat Büyük Çift Diskli Turuncu Tekerlek',
+                desc: 'Standart çıtalı sistem tekerleklerinin 2 katına yakın büyük gövdeli, dikey mil üzerinde çift yatay diskli çelik rulmanlı taşıyıcılar; ağır 8mm kasetli camları yıllarca sessiz ve takılmadan taşır.',
+                tag: 'Usta Cam Balkon • Ağır Hizmet Paslanmaz Rulman',
+                anchor: () => new THREE.Vector3(LONG_CLOSED_X[1] + 0.14, PANEL_BOTTOM_Y - 0.036, Z_CORNER)
+            },
+            seal: {
+                title: 'Kasa İçi Karşılıklı EPDM Conta',
+                desc: 'Bu sistemde sararan veya zamanla sertleşen ara çıtalar kullanılmaz. Her cam kanat 4 taraftan alüminyum kasa ile çevrilidir; kasaların birbirine denk geldiği yüzeylerdeki karşılıklı EPDM contalar rüzgar, yağmur ve sesi keser.',
+                tag: 'Usta Cam Balkon • Karşılıklı Çift Baskı Contası',
+                anchor: () => new THREE.Vector3(LONG_CLOSED_X[2] + 0.002, PANEL_BOTTOM_Y + 0.78, Z_CORNER + 0.028)
+            }
+        };
+
+        const CALLOUTS_CITALI = {
+            overview: {
+                title: 'Standart Çıtalı Katlanır Cam Balkon',
+                desc: 'Camların dikey kenarlarında alüminyum çerçeve bulunmaz; yalnızca ince alt ve üst bazalara tutunur. Rüzgarlı ve yağışlı havalarda yapısal esneme ve ısı kaybı riski daha yüksektir.',
+                tag: 'Ekonomik Giriş Seviyesi • Çerçevesiz Yapı',
+                anchor: () => new THREE.Vector3(0.05, 1.72, Z_CORNER)
+            },
+            handle: {
+                title: 'Ekonomik Standart Kol (İspanyolet Kilitsiz)',
+                desc: 'Dikey alüminyum kasa olmadığı için doğrudan cama/ince kenara sabitlenen hafif plastik-zamak ekonomik kol kullanılır. Üst ve alt kilitleme milleri bulunmadığından zamanla gevşeyebilir ve tam baskı sağlayamaz.',
+                tag: 'Hafif Malzeme • Üst/Alt Kilitleme Mili Yok',
+                anchor: () => new THREE.Vector3(LONG_CLOSED_X[0] + LONG_PANEL_W - 0.036, CITA_PANEL_BOTTOM_Y + 0.62, Z_CORNER + 0.028)
+            },
+            rollers: {
+                title: 'Yarı Boyutlu Koyu Gri Standart Tekerlek',
+                desc: 'Usta Cam Balkon kasetli sistem tekerleklerinin yarısı büyüklüğündeki küçük koyu gri tekerlekler; zamanla aşınma, rayda takılma ve nemli ortamlarda paslanma yapabilir.',
+                tag: 'Küçük Çap • Yüksek Aşınma Riski',
+                anchor: () => new THREE.Vector3(LONG_CLOSED_X[1] + 0.14, CITA_PANEL_BOTTOM_Y - 0.024, Z_CORNER)
+            },
+            seal: {
+                title: 'Tek Taraflı Ara Çıta & Açık Cam Kenarı',
+                desc: 'Çıtalı sistemde bir kanadın kenarına ince antrasit alüminyum veya plastik ara çıta takılırken, karşısındaki kanadın cam kenarı tamamen boşta kalır. Karşılıklı conta baskısı olmadığı için rüzgar ve su sızmasına açıktır.',
+                tag: 'Tek Yönlü Çıta • Sızdırmazlık Zayıf',
+                anchor: () => new THREE.Vector3(LONG_CLOSED_X[2] + 0.002, CITA_PANEL_BOTTOM_Y + 0.78, Z_CORNER + 0.025)
+            }
+        };
+
+        const COMPARE_DATA = {
+            overview: {
+                title: 'Genel Yapı & Profil Kalınlığı Farkı',
+                left: 'Dikey alüminyum kasa yok, ince alt/üst baza ve ray. Camlar açık kenarlı olduğu için esnemeye açık.',
+                right: '4 taraftan kalın alüminyum kasetli kasa ve ağır hizmet ray. Maksimum rijitlik ve şık görünüm.'
+            },
+            handle: {
+                title: 'Kol & Kilit Mekanizması Farkı',
+                left: 'Cama monte basit ekonomik plastik/zamak kol; üstten ve alttan sıkıştıran ispanyolet kilit milleri bulunmaz.',
+                right: 'Usta Cam Balkon ağır hizmet İspanyolet Kilit Kolu; üst ve alt milleriyle tam güvenlik ve baskı sağlar.'
+            },
+            rollers: {
+                title: 'Taşıyıcı Tekerlek & Rulman Farkı (X-Ray)',
+                left: 'Yarı boyutlu koyu gri küçük tekerlekler; ağır cam yükünde zamanla aşınma ve paslanma riski taşır.',
+                right: 'Büyük boy çift diskli turuncu çelik rulmanlı tekerlekler; 8mm kasetli camı yıllarca sessiz taşır.'
+            },
+            seal: {
+                title: 'Ara Birleşim: Tek Taraflı Çıta vs Karşılıklı EPDM Conta',
+                left: 'Sadece bir kanatta ince alüminyum/plastik ara çıta var; karşı cam kenarı boşta kalır, yalıtım düşüktür.',
+                right: 'Her iki kanadın alüminyum kasasında karşılıklı EPDM conta bulunur; rüzgar, yağmur ve soğuğu keser.'
+            }
+        };
+
+        // =========================================================================
+        // 4. PROCEDURAL TEXTURES (CACHED & OPTIMIZED FOR FAST LOAD)
+        // =========================================================================
+        function getBrandingTexture() {
+            if (cachedBrandingTex) return cachedBrandingTex;
+
+            const c = document.createElement('canvas');
+            c.width = 1024;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+
+            ctx.strokeStyle = '#1e242c';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+            ctx.fillStyle = '#f97316';
+            ctx.fillRect(14, c.height - 26, c.width - 28, 12);
+
+            const yTop = 58;
+            const yBot = 136;
+            const h = yBot - yTop;
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 4.6;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            let x = 58;
+            const sp = 14;
+
+            // U
+            ctx.beginPath();
+            ctx.moveTo(x, yTop);
+            ctx.lineTo(x, yBot - 24);
+            ctx.arc(x + 24, yBot - 24, 24, Math.PI, 0, true);
+            ctx.lineTo(x + 48, yTop);
+            ctx.stroke();
+            x += 48 + sp;
+
+            // S
+            ctx.beginPath();
+            ctx.moveTo(x + 40, yTop + 14);
+            ctx.bezierCurveTo(x + 34, yTop - 4, x + 2, yTop - 2, x + 4, yTop + 20);
+            ctx.bezierCurveTo(x + 6, yTop + 42, x + 44, yTop + 34, x + 44, yBot - 18);
+            ctx.bezierCurveTo(x + 44, yBot + 4, x + 8, yBot + 6, x + 2, yBot - 16);
+            ctx.stroke();
+            x += 46 + sp;
+
+            // T
+            ctx.beginPath();
+            ctx.moveTo(x, yTop);
+            ctx.lineTo(x + 42, yTop);
+            ctx.moveTo(x + 21, yTop);
+            ctx.lineTo(x + 21, yBot);
+            ctx.stroke();
+            x += 42 + sp - 4;
+
+            // Faceted Orange Pyramid "A"
+            const ax = x;
+            const aw = 58;
+            const apexX = ax + aw / 2;
+            const apexY = yTop;
+            const midX = apexX;
+            const midY = yTop + h * 0.62;
+
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath();
+            ctx.moveTo(apexX, apexY); ctx.lineTo(ax, yBot); ctx.lineTo(midX, midY); ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(apexX, apexY); ctx.lineTo(ax + aw, yBot); ctx.lineTo(midX, midY); ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = '#ea580c';
+            ctx.beginPath();
+            ctx.moveTo(ax, yBot); ctx.lineTo(ax + aw, yBot); ctx.lineTo(midX, midY); ctx.closePath(); ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(ax, yBot); ctx.lineTo(apexX, apexY); ctx.lineTo(ax + aw, yBot); ctx.stroke();
+            x += aw + sp - 2;
+
+            // C
+            ctx.beginPath();
+            ctx.arc(x + 34, yTop + h / 2, h / 2, 0.22 * Math.PI, 1.78 * Math.PI, false);
+            ctx.stroke();
+            x += 58 + sp - 6;
+
+            // A
+            ctx.beginPath();
+            ctx.moveTo(x, yBot); ctx.lineTo(x + 27, yTop); ctx.lineTo(x + 54, yBot); ctx.stroke();
+            x += 54 + sp - 2;
+
+            // M
+            ctx.beginPath();
+            ctx.moveTo(x, yBot); ctx.lineTo(x + 10, yTop); ctx.lineTo(x + 34, yBot - 6); ctx.lineTo(x + 58, yTop); ctx.lineTo(x + 68, yBot); ctx.stroke();
+            x += 68 + sp - 2;
+
+            // B
+            ctx.beginPath();
+            ctx.moveTo(x, yTop); ctx.lineTo(x, yBot);
+            ctx.moveTo(x, yTop); ctx.lineTo(x + 22, yTop);
+            ctx.arc(x + 22, yTop + 19, 19, -Math.PI / 2, Math.PI / 2, false);
+            ctx.lineTo(x, yTop + 38);
+            ctx.moveTo(x, yTop + 38); ctx.lineTo(x + 24, yTop + 38);
+            ctx.arc(x + 24, yBot - 20, 20, -Math.PI / 2, Math.PI / 2, false);
+            ctx.lineTo(x, yBot);
+            ctx.stroke();
+            x += 46 + sp - 2;
+
+            // A
+            ctx.beginPath();
+            ctx.moveTo(x, yBot); ctx.lineTo(x + 27, yTop); ctx.lineTo(x + 54, yBot); ctx.stroke();
+            x += 54 + sp - 4;
+
+            // L
+            ctx.beginPath();
+            ctx.moveTo(x, yTop); ctx.lineTo(x, yBot); ctx.lineTo(x + 36, yBot); ctx.stroke();
+            x += 36 + sp - 4;
+
+            // K
+            ctx.beginPath();
+            ctx.moveTo(x, yTop); ctx.lineTo(x, yBot);
+            ctx.moveTo(x + 42, yTop); ctx.lineTo(x + 12, yTop + h * 0.5); ctx.lineTo(x + 46, yBot + 14);
+            ctx.stroke();
+            x += 46 + sp - 6;
+
+            // O
+            ctx.beginPath();
+            ctx.arc(x + 34, yTop + h / 2, h / 2, 0, Math.PI * 2);
+            ctx.stroke();
+            x += 68 + sp - 4;
+
+            // N
+            ctx.beginPath();
+            ctx.moveTo(x, yBot); ctx.lineTo(x, yTop); ctx.lineTo(x + 48, yBot); ctx.lineTo(x + 48, yTop);
+            ctx.stroke();
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PRO GOLD SERİ  •  8mm Kasetli & Karşılıklı EPDM Contalı Sistem', c.width / 2, 198);
+
+            cachedBrandingTex = new THREE.CanvasTexture(c);
+            cachedBrandingTex.colorSpace = THREE.SRGBColorSpace;
+            return cachedBrandingTex;
+        }
+
+        function getHandleLogoTexture() {
+            if (cachedHandleLogoTex) return cachedHandleLogoTex;
+
+            const c = document.createElement('canvas');
+            c.width = 96;
+            c.height = 96;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 96, 96);
+
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath(); ctx.moveTo(48, 14); ctx.lineTo(14, 81); ctx.lineTo(48, 60); ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath(); ctx.moveTo(48, 14); ctx.lineTo(82, 81); ctx.lineTo(48, 60); ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = '#ea580c';
+            ctx.beginPath(); ctx.moveTo(14, 81); ctx.lineTo(82, 81); ctx.lineTo(48, 60); ctx.closePath(); ctx.fill();
+
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 5;
+            ctx.lineJoin = 'round';
+            ctx.beginPath(); ctx.moveTo(14, 81); ctx.lineTo(48, 14); ctx.lineTo(82, 81); ctx.stroke();
+
+            cachedHandleLogoTex = new THREE.CanvasTexture(c);
+            cachedHandleLogoTex.colorSpace = THREE.SRGBColorSpace;
+            return cachedHandleLogoTex;
+        }
+
+        function createPlasterBumpTexture() {
+            const c = document.createElement('canvas');
+            c.width = 128;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#808080';
+            ctx.fillRect(0, 0, 128, 128);
+            for (let i = 0; i < 1200; i++) {
+                const v = 115 + Math.floor(Math.random() * 26);
+                ctx.fillStyle = `rgb(${v},${v},${v})`;
+                ctx.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(3, 2);
+            return tex;
+        }
+
+        function createCeramicFloorTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#cbd4df';
+            ctx.fillRect(0, 0, 256, 256);
+            const step = 64;
+            for (let gx = 0; gx < 4; gx++) {
+                for (let gy = 0; gy < 4; gy++) {
+                    const shade = 202 + ((gx + gy) % 2) * 6;
+                    ctx.fillStyle = `rgb(${shade}, ${shade + 6}, ${shade + 12})`;
+                    ctx.fillRect(gx * step + 1, gy * step + 1, step - 2, step - 2);
+                }
+            }
+            ctx.strokeStyle = '#9aa6b5';
+            ctx.lineWidth = 2;
+            for (let i = 0; i <= 256; i += step) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(2.5, 2.0);
+            return tex;
+        }
+
+        /**
+         * Optimized 1024x512 2D Panoramic Balcony View Backdrop (4x faster initial draw)
+         */
+        function createPanoramicBackdropTexture(isStormy) {
+            const c = document.createElement('canvas');
+            c.width = 1024;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+
+            const horizonY = 270;
+
+            // 1. Sky Gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+            if (isStormy) {
+                skyGrad.addColorStop(0, '#2c3a4b');
+                skyGrad.addColorStop(0.55, '#4b5d70');
+                skyGrad.addColorStop(1, '#758799');
+            } else {
+                skyGrad.addColorStop(0, '#4f8ac9');
+                skyGrad.addColorStop(0.55, '#86b5df');
+                skyGrad.addColorStop(1, '#c8dff2');
+            }
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, c.width, horizonY);
+
+            // 2. Soft Clouds
+            ctx.fillStyle = isStormy ? 'rgba(65, 78, 92, 0.55)' : 'rgba(255, 255, 255, 0.55)';
+            const cloudSeeds = [
+                [90, 85, 55], [160, 98, 42], [320, 72, 65], [460, 105, 48],
+                [640, 80, 70], [790, 98, 52], [930, 82, 60]
+            ];
+            cloudSeeds.forEach(([cx, cy, r]) => {
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, r * 1.6, r * 0.48, 0, 0, Math.PI * 2);
+                ctx.ellipse(cx - r * 0.7, cy + 6, r * 1.1, r * 0.38, 0, 0, Math.PI * 2);
+                ctx.ellipse(cx + r * 0.75, cy + 7, r * 1.0, r * 0.35, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 3. Distant Rolling Hills
+            ctx.fillStyle = isStormy ? '#475766' : '#7ea093';
+            ctx.beginPath();
+            ctx.moveTo(0, horizonY);
+            for (let x = 0; x <= c.width; x += 32) {
+                const h = 21 + Math.sin(x * 0.011) * 16 + Math.cos(x * 0.022) * 9;
+                ctx.lineTo(x, horizonY - h);
+            }
+            ctx.lineTo(c.width, horizonY);
+            ctx.closePath();
+            ctx.fill();
+
+            // 4. Mid-ground Urban / Residential Building Silhouettes
+            const buildings = [
+                { x: 30, w: 60, h: 82, tone: 0 },
+                { x: 105, w: 48, h: 60, tone: 1 },
+                { x: 175, w: 72, h: 105, tone: 2 },
+                { x: 270, w: 55, h: 72, tone: 1 },
+                { x: 370, w: 78, h: 95, tone: 0 },
+                { x: 480, w: 65, h: 80, tone: 2 },
+                { x: 575, w: 52, h: 65, tone: 1 },
+                { x: 660, w: 80, h: 112, tone: 0 },
+                { x: 765, w: 60, h: 75, tone: 2 },
+                { x: 855, w: 70, h: 92, tone: 1 },
+                { x: 945, w: 58, h: 70, tone: 0 }
+            ];
+            const bColors = isStormy
+                ? ['#525e6b', '#5d6a78', '#495461']
+                : ['#8c99a8', '#9aa6b5', '#7e8c9c'];
+            const winColor = isStormy ? 'rgba(220, 232, 245, 0.28)' : 'rgba(235, 244, 252, 0.45)';
+
+            buildings.forEach(b => {
+                const topY = horizonY - b.h;
+                ctx.fillStyle = bColors[b.tone];
+                ctx.fillRect(b.x, topY, b.w, b.h + 5);
+
+                ctx.fillStyle = isStormy ? '#3c4652' : '#6f7d8d';
+                ctx.fillRect(b.x - 2, topY, b.w + 4, 4);
+
+                ctx.fillStyle = winColor;
+                const cols = Math.floor((b.w - 10) / 12);
+                const rows = Math.floor((b.h - 12) / 14);
+                for (let r = 0; r < rows; r++) {
+                    for (let col = 0; col < cols; col++) {
+                        ctx.fillRect(b.x + 7 + col * 12, topY + 9 + r * 14, 7, 8);
+                    }
+                }
+            });
+
+            // 5. Foreground Tree Line
+            ctx.fillStyle = isStormy ? '#3b4e43' : '#58825b';
+            for (let x = 0; x < c.width; x += 29) {
+                const tr = 12 + (x % 3) * 4;
+                ctx.beginPath();
+                ctx.arc(x + 10, horizonY - 2, tr, Math.PI, 0);
+                ctx.fill();
+            }
+
+            // 6. Lower Ground Fade
+            const groundGrad = ctx.createLinearGradient(0, horizonY, 0, c.height);
+            if (isStormy) {
+                groundGrad.addColorStop(0, '#5a6672');
+                groundGrad.addColorStop(1, '#3b444f');
+            } else {
+                groundGrad.addColorStop(0, '#9aa8b4');
+                groundGrad.addColorStop(1, '#7c8a99');
+            }
+            ctx.fillStyle = groundGrad;
+            ctx.fillRect(0, horizonY, c.width, c.height - horizonY);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            return tex;
+        }
+
+        // =========================================================================
+        // 5. MATERIALS
+        // =========================================================================
+        function initMaterials() {
+            matAluminum = new THREE.MeshStandardMaterial({
+                color: 0x2e343d,
+                roughness: 0.72,
+                metalness: 0.22
+            });
+
+            matAluminumXray = new THREE.MeshPhysicalMaterial({
+                color: 0x5c6878,
+                roughness: 0.25,
+                metalness: 0.1,
+                transparent: true,
+                opacity: 0.18,
+                depthWrite: false
+            });
+
+            matGlass = new THREE.MeshPhysicalMaterial({
+                color: 0xe6f2f5,
+                roughness: 0.05,
+                metalness: 0.02,
+                transparent: true,
+                opacity: 0.30,
+                reflectivity: 0.9,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.05,
+                side: THREE.DoubleSide
+            });
+
+            matGlassEdge = new THREE.MeshStandardMaterial({
+                color: 0x8fb5b0,
+                roughness: 0.2,
+                metalness: 0.1,
+                transparent: true,
+                opacity: 0.78
+            });
+
+            matEPDM = new THREE.MeshStandardMaterial({
+                color: 0x101216,
+                roughness: 0.88,
+                metalness: 0.02
+            });
+
+            matOrangeWheel = new THREE.MeshStandardMaterial({
+                color: 0xf97316,
+                roughness: 0.34,
+                metalness: 0.08
+            });
+
+            matCitaliWheel = new THREE.MeshStandardMaterial({
+                color: 0x454b54,
+                roughness: 0.62,
+                metalness: 0.25
+            });
+
+            matSteel = new THREE.MeshStandardMaterial({
+                color: 0xd0d6de,
+                roughness: 0.24,
+                metalness: 0.88
+            });
+
+            matBlackHardware = new THREE.MeshStandardMaterial({
+                color: 0x15181e,
+                roughness: 0.44,
+                metalness: 0.35
+            });
+
+            matCheapHandle = new THREE.MeshStandardMaterial({
+                color: 0x9aa2ab,
+                roughness: 0.52,
+                metalness: 0.12
+            });
+
+            matThinAluCita = new THREE.MeshStandardMaterial({
+                color: 0x2e343d,
+                roughness: 0.68,
+                metalness: 0.28
+            });
+
+            matPlasticCita = new THREE.MeshPhysicalMaterial({
+                color: 0xe6e1cc,
+                roughness: 0.42,
+                metalness: 0.0,
+                transparent: true,
+                opacity: 0.62
+            });
+
+            matRainDrop = new THREE.MeshPhysicalMaterial({
+                color: 0x93c5fd,
+                roughness: 0.08,
+                metalness: 0.05,
+                transparent: true,
+                opacity: 0.72
+            });
+        }
+
+        // =========================================================================
+        // 6. SHARED HARDWARE BUILDERS (ROLLERS, HANDLES, PANELS)
+        // =========================================================================
+        function createRollerCarriage(isTop, isSmallCitali = false) {
+            const g = new THREE.Group();
+            const scale = isSmallCitali ? 0.50 : 1.0;
+            const wheelMat = isSmallCitali ? matCitaliWheel : matOrangeWheel;
+            const dir = isTop ? 1 : -1;
+
+            const stemH = 0.046 * scale;
+            const stem = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.0042 * scale, 0.0042 * scale, stemH, 10),
+                matSteel
+            );
+            stem.position.y = dir * (stemH / 2);
+            g.add(stem);
+
+            const nut = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.0075 * scale, 0.0075 * scale, 0.005 * scale, 8),
+                matSteel
+            );
+            nut.position.y = dir * (0.004 * scale);
+            g.add(nut);
+
+            const discR = 0.0175 * scale;
+            const discH = 0.0095 * scale;
+            const disc1Y = dir * (0.020 * scale);
+            const disc2Y = dir * (0.036 * scale);
+
+            [disc1Y, disc2Y].forEach(dy => {
+                const disc = new THREE.Mesh(
+                    new THREE.CylinderGeometry(discR, discR, discH, 18),
+                    wheelMat
+                );
+                disc.position.y = dy;
+                g.add(disc);
+
+                const ring = new THREE.Mesh(
+                    new THREE.CylinderGeometry(discR * 0.45, discR * 0.45, discH + 0.0012 * scale, 12),
+                    matSteel
+                );
+                ring.position.y = dy;
+                g.add(ring);
+            });
+
+            const spacer = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.0068 * scale, 0.0068 * scale, 0.007 * scale, 12),
+                matSteel
+            );
+            spacer.position.y = dir * (0.028 * scale);
+            g.add(spacer);
+
+            return g;
+        }
+
+        function createIspanyoletHandle() {
+            const root = new THREE.Group();
+
+            const plate = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.155, 0.014), matBlackHardware);
+            root.add(plate);
+
+            const logoMat = new THREE.MeshBasicMaterial({ map: getHandleLogoTexture() });
+            const logoBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.018, 0.018), logoMat);
+            logoBadge.position.set(0, 0.048, 0.0076);
+            root.add(logoBadge);
+
+            const pivot = new THREE.Group();
+            pivot.position.set(0, 0.010, 0.010);
+
+            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.022, 16), matBlackHardware);
+            hub.rotation.x = Math.PI / 2;
+            hub.position.set(0, 0, 0.011);
+            pivot.add(hub);
+
+            const leverArm = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.128, 0.013), matBlackHardware);
+            leverArm.position.set(0, -0.056, 0.025);
+            pivot.add(leverArm);
+
+            const leverTip = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.016, 0.011), matBlackHardware);
+            leverTip.position.set(0, -0.122, 0.024);
+            pivot.add(leverTip);
+
+            root.add(pivot);
+            return { root, pivot };
+        }
+
+        function createCheapCitaliHandle() {
+            const root = new THREE.Group();
+
+            const plate = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.095, 0.010), matCheapHandle);
+            root.add(plate);
+
+            const screwGeo = new THREE.CylinderGeometry(0.0032, 0.0032, 0.004, 8);
+            [0.032, -0.032].forEach(sy => {
+                const sc = new THREE.Mesh(screwGeo, matSteel);
+                sc.rotation.x = Math.PI / 2;
+                sc.position.set(0, sy, 0.006);
+                root.add(sc);
+            });
+
+            const pivot = new THREE.Group();
+            pivot.position.set(0, 0.008, 0.008);
+
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.016, 10), matCheapHandle);
+            neck.rotation.x = Math.PI / 2;
+            neck.position.set(0, 0, 0.008);
+            pivot.add(neck);
+
+            const grip = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.088, 0.008), matCheapHandle);
+            grip.position.set(0, -0.040, 0.017);
+            pivot.add(grip);
+
+            root.add(pivot);
+            return { root, pivot };
+        }
+
+        function buildProGoldPanel(panelW, panelH, hasHandle, handleOnRight, isShortSide = false) {
+            const panel = new THREE.Group();
+            const stileW = 0.034;
+            const bazaH = 0.046;
+            const depth = FRAME_THICK;
+
+            const botBaza = new THREE.Mesh(new THREE.BoxGeometry(panelW, bazaH, depth), matAluminum);
+            botBaza.position.set(panelW / 2, bazaH / 2, 0);
+            botBaza.castShadow = true;
+            panel.add(botBaza);
+
+            const topBaza = new THREE.Mesh(new THREE.BoxGeometry(panelW, bazaH, depth), matAluminum);
+            topBaza.position.set(panelW / 2, panelH - bazaH / 2, 0);
+            topBaza.castShadow = true;
+            panel.add(topBaza);
+
+            const stileH = panelH - bazaH * 2;
+            const leftStile = new THREE.Mesh(new THREE.BoxGeometry(stileW, stileH, depth), matAluminum);
+            leftStile.position.set(stileW / 2, panelH / 2, 0);
+            leftStile.castShadow = true;
+            panel.add(leftStile);
+
+            const rightStile = new THREE.Mesh(new THREE.BoxGeometry(stileW, stileH, depth), matAluminum);
+            rightStile.position.set(panelW - stileW / 2, panelH / 2, 0);
+            rightStile.castShadow = true;
+            panel.add(rightStile);
+
+            // Opposing Dual-Lip Black EPDM Gaskets on BOTH vertical aluminum stiles
+            const gasketH = panelH - 0.010;
+            const gasketGeo = new THREE.BoxGeometry(0.005, gasketH, 0.007);
+            [-0.009, 0.009].forEach(gz => {
+                const leftGasket = new THREE.Mesh(gasketGeo, matEPDM);
+                leftGasket.position.set(-0.002, panelH / 2, gz);
+                panel.add(leftGasket);
+
+                const rightGasket = new THREE.Mesh(gasketGeo, matEPDM);
+                rightGasket.position.set(panelW + 0.002, panelH / 2, gz);
+                panel.add(rightGasket);
+            });
+
+            const glassW = panelW - stileW * 2 + 0.006;
+            const glassH = panelH - bazaH * 2 + 0.006;
+            const glass = new THREE.Mesh(new THREE.BoxGeometry(glassW, glassH, GLASS_THICK), matGlass);
+            glass.position.set(panelW / 2, panelH / 2, 0);
+            panel.add(glass);
+
+            const rLeftX = Math.min(0.11, panelW * 0.22);
+            const rRightX = panelW - rLeftX;
+            [rLeftX, rRightX].forEach(rx => {
+                const botRoller = createRollerCarriage(false, false);
+                botRoller.position.set(rx, 0, 0);
+                panel.add(botRoller);
+
+                const topRoller = createRollerCarriage(true, false);
+                topRoller.position.set(rx, panelH, 0);
+                panel.add(topRoller);
+            });
+
+            let leverPivot = null;
+            if (hasHandle) {
+                const hx = handleOnRight ? (panelW - stileW / 2) : (stileW / 2);
+                const handleObj = createIspanyoletHandle();
+                if (isShortSide) {
+                    handleObj.root.position.set(hx, 0.62, -(depth / 2 + 0.006));
+                    handleObj.root.rotation.y = Math.PI;
+                } else {
+                    handleObj.root.position.set(hx, 0.62, depth / 2 + 0.006);
+                }
+                panel.add(handleObj.root);
+                leverPivot = handleObj.pivot;
+
+                const rodGeo = new THREE.CylinderGeometry(0.0035, 0.0035, panelH - 0.06, 8);
+                const rod = new THREE.Mesh(rodGeo, matSteel);
+                rod.position.set(hx, panelH / 2, 0);
+                rod.visible = isXRayEnabled;
+                panel.add(rod);
+                lockRodMeshes.push(rod);
+            }
+
+            return { group: panel, leverPivot };
+        }
+
+        function buildCitaliPanel(panelW, panelH, hasRightCita, hasSimpleHandle, isShortSide = false) {
+            const panel = new THREE.Group();
+            const bazaH = 0.032;
+            const bazaD = 0.022;
+
+            const botBaza = new THREE.Mesh(new THREE.BoxGeometry(panelW, bazaH, bazaD), matAluminum);
+            botBaza.position.set(panelW / 2, bazaH / 2, 0);
+            botBaza.castShadow = true;
+            panel.add(botBaza);
+
+            const topBaza = new THREE.Mesh(new THREE.BoxGeometry(panelW, bazaH, bazaD), matAluminum);
+            topBaza.position.set(panelW / 2, panelH - bazaH / 2, 0);
+            topBaza.castShadow = true;
+            panel.add(topBaza);
+
+            const glassH = panelH - bazaH * 2 + 0.004;
+            const glass = new THREE.Mesh(new THREE.BoxGeometry(panelW - 0.004, glassH, GLASS_THICK), matGlass);
+            glass.position.set(panelW / 2, panelH / 2, 0);
+            panel.add(glass);
+
+            const bareEdge = new THREE.Mesh(new THREE.BoxGeometry(0.003, glassH, GLASS_THICK + 0.001), matGlassEdge);
+            bareEdge.position.set(0.002, panelH / 2, 0);
+            panel.add(bareEdge);
+
+            if (hasRightCita) {
+                const stripMat = activeCitaMatType === 'aluminum' ? matThinAluCita : matPlasticCita;
+                const strip = new THREE.Mesh(new THREE.BoxGeometry(0.011, glassH, 0.014), stripMat);
+                strip.position.set(panelW - 0.001, panelH / 2, 0);
+                panel.add(strip);
+                citaStripMeshes.push(strip);
+
+                const leakGroup = new THREE.Group();
+                leakGroup.visible = false;
+                for (let d = 0; d < 5; d++) {
+                    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 6, 6), matRainDrop);
+                    drop.scale.set(0.7, 1.8, 0.7);
+                    drop.position.set(panelW - 0.002, bazaH + 0.15 + d * 0.24, isShortSide ? -0.012 : 0.012);
+                    drop.userData.baseY = drop.position.y;
+                    drop.userData.speed = 0.25 + (d % 3) * 0.08;
+                    leakGroup.add(drop);
+                }
+                panel.add(leakGroup);
+                citaLeakGroups.push(leakGroup);
+            }
+
+            const rLeftX = Math.min(0.11, panelW * 0.22);
+            const rRightX = panelW - rLeftX;
+            [rLeftX, rRightX].forEach(rx => {
+                const botRoller = createRollerCarriage(false, true);
+                botRoller.position.set(rx, 0, 0);
+                panel.add(botRoller);
+
+                const topRoller = createRollerCarriage(true, true);
+                topRoller.position.set(rx, panelH, 0);
+                panel.add(topRoller);
+            });
+
+            let leverPivot = null;
+            if (hasSimpleHandle) {
+                const hx = panelW - 0.036;
+                const cheapHandle = createCheapCitaliHandle();
+                if (isShortSide) {
+                    cheapHandle.root.position.set(hx, 0.62, -(GLASS_THICK / 2 + 0.006));
+                    cheapHandle.root.rotation.y = Math.PI;
+                } else {
+                    cheapHandle.root.position.set(hx, 0.62, GLASS_THICK / 2 + 0.006);
+                }
+                panel.add(cheapHandle.root);
+                leverPivot = cheapHandle.pivot;
+            }
+
+            return { group: panel, leverPivot };
+        }
+
+        // =========================================================================
+        // 7. SCENE BUILDERS (WITH LAZY-LOADING FOR FAST INITIAL STARTUP)
+        // =========================================================================
+        function buildPanoramicEnvironment() {
+            const skyGeo = new THREE.SphereGeometry(42, 32, 18);
+            skyDomeMat = new THREE.MeshBasicMaterial({
+                map: createPanoramicBackdropTexture(false),
+                side: THREE.BackSide,
+                depthWrite: false
+            });
+            const dayDome = new THREE.Mesh(skyGeo, skyDomeMat);
+            dayDome.rotation.y = Math.PI * 0.15;
+            scene.add(dayDome);
+
+            studioFloorMat = new THREE.MeshStandardMaterial({
+                color: 0xb6c1ce,
+                roughness: 0.92,
+                metalness: 0.04
+            });
+            const floorDisc = new THREE.Mesh(new THREE.CircleGeometry(24, 48), studioFloorMat);
+            floorDisc.rotation.x = -Math.PI / 2;
+            floorDisc.position.y = -0.141;
+            floorDisc.receiveShadow = true;
+            scene.add(floorDisc);
+        }
+
+        function ensureWeatherAssets() {
+            if (weatherAssetsBuilt) return;
+            weatherAssetsBuilt = true;
+
+            stormSkyMat = new THREE.MeshBasicMaterial({
+                map: createPanoramicBackdropTexture(true),
+                side: THREE.BackSide,
+                transparent: true,
+                opacity: 0,
+                depthWrite: false
+            });
+            const stormDome = new THREE.Mesh(new THREE.SphereGeometry(41.2, 32, 18), stormSkyMat);
+            stormDome.rotation.y = Math.PI * 0.15;
+            scene.add(stormDome);
+
+            const count = 360;
+            rainPositions = new Float32Array(count * 6);
+            rainVelocities = new Float32Array(count);
+
+            for (let i = 0; i < count; i++) {
+                const rx = (Math.random() - 0.5) * 6.5;
+                const ry = Math.random() * 4.2 + 0.2;
+                const rz = -1.6 - Math.random() * 2.2;
+                rainVelocities[i] = 3.2 + Math.random() * 1.4;
+
+                const idx = i * 6;
+                rainPositions[idx] = rx;
+                rainPositions[idx + 1] = ry;
+                rainPositions[idx + 2] = rz;
+                rainPositions[idx + 3] = rx + 0.04;
+                rainPositions[idx + 4] = ry - 0.22;
+                rainPositions[idx + 5] = rz + 0.08;
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+            const mat = new THREE.LineBasicMaterial({
+                color: 0xdbeafe,
+                transparent: true,
+                opacity: 0.52
+            });
+            rainLines = new THREE.LineSegments(geo, mat);
+            rainLines.visible = false;
+            scene.add(rainLines);
+        }
+
+        function buildSharedArchitecture() {
+            sharedArchitectureGroup = new THREE.Group();
+
+            const matPlaster = new THREE.MeshStandardMaterial({
+                color: 0xf4f5f7,
+                roughness: 0.88,
+                metalness: 0.02,
+                bumpMap: createPlasterBumpTexture(),
+                bumpScale: 0.004
+            });
+            const matCoping = new THREE.MeshStandardMaterial({
+                color: 0xdfe4eb,
+                roughness: 0.38,
+                metalness: 0.08
+            });
+            const matSlab = new THREE.MeshStandardMaterial({
+                map: createCeramicFloorTexture(),
+                roughness: 0.55,
+                metalness: 0.05
+            });
+            const matSlabEdge = new THREE.MeshStandardMaterial({
+                color: 0x9aa4b2,
+                roughness: 0.85
+            });
+
+            const slabW = (X_CORNER - X_LEFT) + 0.36;
+            const slabD = (Z_BACK - Z_CORNER) + 0.36;
+            const slab = new THREE.Mesh(
+                new THREE.BoxGeometry(slabW, 0.14, slabD),
+                [matSlabEdge, matSlabEdge, matSlab, matSlabEdge, matSlabEdge, matSlabEdge]
+            );
+            slab.position.set((X_LEFT + X_CORNER) / 2, -0.07, (Z_CORNER + Z_BACK) / 2);
+            slab.receiveShadow = true;
+            sharedArchitectureGroup.add(slab);
+
+            const longParapetW = (X_CORNER - X_LEFT) + 0.18;
+            const longParapet = new THREE.Mesh(new THREE.BoxGeometry(longParapetW, PARAPET_H, 0.16), matPlaster);
+            longParapet.position.set((X_LEFT + X_CORNER) / 2 + 0.02, PARAPET_H / 2, Z_CORNER);
+            longParapet.castShadow = true;
+            longParapet.receiveShadow = true;
+            sharedArchitectureGroup.add(longParapet);
+
+            const longCoping = new THREE.Mesh(new THREE.BoxGeometry(longParapetW + 0.04, COPING_H, 0.21), matCoping);
+            longCoping.position.set((X_LEFT + X_CORNER) / 2 + 0.02, PARAPET_H + COPING_H / 2, Z_CORNER);
+            longCoping.receiveShadow = true;
+            sharedArchitectureGroup.add(longCoping);
+
+            const shortParapetD = (Z_BACK - Z_CORNER) + 0.16;
+            const shortParapet = new THREE.Mesh(new THREE.BoxGeometry(0.16, PARAPET_H, shortParapetD), matPlaster);
+            shortParapet.position.set(X_CORNER, PARAPET_H / 2, (Z_CORNER + Z_BACK) / 2);
+            shortParapet.castShadow = true;
+            shortParapet.receiveShadow = true;
+            sharedArchitectureGroup.add(shortParapet);
+
+            const shortCoping = new THREE.Mesh(new THREE.BoxGeometry(0.21, COPING_H, shortParapetD + 0.04), matCoping);
+            shortCoping.position.set(X_CORNER, PARAPET_H + COPING_H / 2, (Z_CORNER + Z_BACK) / 2);
+            shortCoping.receiveShadow = true;
+            sharedArchitectureGroup.add(shortCoping);
+
+            const brandMat = new THREE.MeshStandardMaterial({
+                map: getBrandingTexture(),
+                roughness: 0.35,
+                metalness: 0.05
+            });
+            const brandPlaque = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.24), brandMat);
+            brandPlaque.position.set(-0.08, 0.48, Z_CORNER + 0.083);
+            sharedArchitectureGroup.add(brandPlaque);
+
+            scene.add(sharedArchitectureGroup);
+        }
+
+        function addRailBox(parent, w, h, d, x, y, z) {
+            const mesh = new THREE.Mesh(
+                new THREE.BoxGeometry(w, h, d),
+                isXRayEnabled ? matAluminumXray : matAluminum
+            );
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            parent.add(mesh);
+            railShellMeshes.push(mesh);
+            return mesh;
+        }
+
+        function buildProGoldSystem() {
+            groupProGoldRoot = new THREE.Group();
+
+            const longRailLen = (X_CORNER - X_LEFT) + CORNER_POST_W / 2;
+            const longRailMidX = X_LEFT + longRailLen / 2;
+            addRailBox(groupProGoldRoot, longRailLen, RAIL_H, RAIL_D, longRailMidX, BOTTOM_RAIL_Y + RAIL_H / 2, Z_CORNER);
+            addRailBox(groupProGoldRoot, longRailLen, RAIL_H, RAIL_D, longRailMidX, TOP_RAIL_Y + RAIL_H / 2, Z_CORNER);
+
+            const shortRailLen = (Z_BACK - Z_CORNER) + CORNER_POST_W / 2;
+            const shortRailMidZ = Z_CORNER - CORNER_POST_W / 2 + shortRailLen / 2;
+            addRailBox(groupProGoldRoot, RAIL_D, RAIL_H, shortRailLen, X_CORNER, BOTTOM_RAIL_Y + RAIL_H / 2, shortRailMidZ);
+            addRailBox(groupProGoldRoot, RAIL_D, RAIL_H, shortRailLen, X_CORNER, TOP_RAIL_Y + RAIL_H / 2, shortRailMidZ);
+
+            const fullFrameH = (TOP_RAIL_Y + RAIL_H) - BOTTOM_RAIL_Y;
+            const frameMidY = BOTTOM_RAIL_Y + fullFrameH / 2;
+
+            const cornerPost = new THREE.Mesh(new THREE.BoxGeometry(CORNER_POST_W, fullFrameH, CORNER_POST_W), matAluminum);
+            cornerPost.position.set(X_CORNER, frameMidY, Z_CORNER);
+            cornerPost.castShadow = true;
+            groupProGoldRoot.add(cornerPost);
+
+            const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(JAMB_THICK, fullFrameH, RAIL_D), matAluminum);
+            leftJamb.position.set(X_LEFT + JAMB_THICK / 2, frameMidY, Z_CORNER);
+            groupProGoldRoot.add(leftJamb);
+
+            const shortEndJamb = new THREE.Mesh(new THREE.BoxGeometry(RAIL_D, fullFrameH, JAMB_THICK), matAluminum);
+            shortEndJamb.position.set(X_CORNER, frameMidY, Z_BACK - JAMB_THICK / 2);
+            groupProGoldRoot.add(shortEndJamb);
+
+            for (let i = 0; i < 4; i++) {
+                const p = buildProGoldPanel(LONG_PANEL_W, PANEL_H, i === 0, true, false);
+                p.group.position.set(LONG_CLOSED_X[i], PANEL_BOTTOM_Y, Z_CORNER);
+                groupProGoldRoot.add(p.group);
+                longPanels.push(p.group);
+                if (i === 0) handleLeverLong = p.leverPivot;
+            }
+
+            for (let i = 0; i < 2; i++) {
+                const p = buildProGoldPanel(SHORT_PANEL_W, PANEL_H, i === 0, true, true);
+                p.group.position.set(X_CORNER, PANEL_BOTTOM_Y, SHORT_CLOSED_Z[i]);
+                p.group.rotation.y = Math.PI / 2;
+                groupProGoldRoot.add(p.group);
+                shortPanels.push(p.group);
+                if (i === 0) handleLeverShort = p.leverPivot;
+            }
+
+            scene.add(groupProGoldRoot);
+        }
+
+        function ensureCitaliSystem() {
+            if (citaliBuilt) return;
+            citaliBuilt = true;
+
+            groupCitaliRoot = new THREE.Group();
+            groupCitaliRoot.visible = false;
+
+            const longRailLen = (X_CORNER - X_LEFT) + 0.03;
+            const longRailMidX = X_LEFT + longRailLen / 2;
+            addRailBox(groupCitaliRoot, longRailLen, CITA_RAIL_H, CITA_RAIL_D, longRailMidX, BOTTOM_RAIL_Y + CITA_RAIL_H / 2, Z_CORNER);
+            addRailBox(groupCitaliRoot, longRailLen, CITA_RAIL_H, CITA_RAIL_D, longRailMidX, CITA_TOP_RAIL_Y + CITA_RAIL_H / 2, Z_CORNER);
+
+            const shortRailLen = (Z_BACK - Z_CORNER) + 0.03;
+            const shortRailMidZ = Z_CORNER - 0.015 + shortRailLen / 2;
+            addRailBox(groupCitaliRoot, CITA_RAIL_D, CITA_RAIL_H, shortRailLen, X_CORNER, BOTTOM_RAIL_Y + CITA_RAIL_H / 2, shortRailMidZ);
+            addRailBox(groupCitaliRoot, CITA_RAIL_D, CITA_RAIL_H, shortRailLen, X_CORNER, CITA_TOP_RAIL_Y + CITA_RAIL_H / 2, shortRailMidZ);
+
+            const fullH = (CITA_TOP_RAIL_Y + CITA_RAIL_H) - BOTTOM_RAIL_Y;
+            const midY = BOTTOM_RAIL_Y + fullH / 2;
+
+            const cPost = new THREE.Mesh(new THREE.BoxGeometry(0.044, fullH, 0.044), matAluminum);
+            cPost.position.set(X_CORNER, midY, Z_CORNER);
+            groupCitaliRoot.add(cPost);
+
+            const lChan = new THREE.Mesh(new THREE.BoxGeometry(0.024, fullH, CITA_RAIL_D), matAluminum);
+            lChan.position.set(X_LEFT + 0.012, midY, Z_CORNER);
+            groupCitaliRoot.add(lChan);
+
+            const sChan = new THREE.Mesh(new THREE.BoxGeometry(CITA_RAIL_D, fullH, 0.024), matAluminum);
+            sChan.position.set(X_CORNER, midY, Z_BACK - 0.012);
+            groupCitaliRoot.add(sChan);
+
+            for (let i = 0; i < 4; i++) {
+                const p = buildCitaliPanel(LONG_PANEL_W, CITA_PANEL_H, i < 3, i === 0, false);
+                p.group.position.set(LONG_CLOSED_X[i], CITA_PANEL_BOTTOM_Y, Z_CORNER);
+                groupCitaliRoot.add(p.group);
+                citaliLongPanels.push(p.group);
+                if (i === 0) citaliHandleLeverLong = p.leverPivot;
+            }
+
+            for (let i = 0; i < 2; i++) {
+                const p = buildCitaliPanel(SHORT_PANEL_W, CITA_PANEL_H, i === 0, i === 0, true);
+                p.group.position.set(X_CORNER, CITA_PANEL_BOTTOM_Y, SHORT_CLOSED_Z[i]);
+                p.group.rotation.y = Math.PI / 2;
+                groupCitaliRoot.add(p.group);
+                citaliShortPanels.push(p.group);
+                if (i === 0) citaliHandleLeverShort = p.leverPivot;
+            }
+
+            scene.add(groupCitaliRoot);
+            updateKinematics(openProgress);
+        }
+
+        function ensureComparisonStage() {
+            if (compareBuilt) return;
+            compareBuilt = true;
+
+            groupCompareRoot = new THREE.Group();
+            groupCompareRoot.visible = false;
+
+            const matPlaster = new THREE.MeshStandardMaterial({ color: 0xf4f5f7, roughness: 0.88 });
+            const matCoping = new THREE.MeshStandardMaterial({ color: 0xdfe4eb, roughness: 0.38 });
+            const unitW = CMP_PANEL_W * 2 + 0.09;
+
+            // ---- LEFT UNIT: STANDART ÇITALI SİSTEM ----
+            const leftCenterX = CMP_LEFT_START_X + CMP_PANEL_W;
+            const leftParapet = new THREE.Mesh(new THREE.BoxGeometry(unitW, CMP_PARAPET_H, 0.16), matPlaster);
+            leftParapet.position.set(leftCenterX, CMP_PARAPET_H / 2, CMP_Z);
+            leftParapet.castShadow = true;
+            groupCompareRoot.add(leftParapet);
+
+            const leftCoping = new THREE.Mesh(new THREE.BoxGeometry(unitW + 0.04, COPING_H, 0.20), matCoping);
+            leftCoping.position.set(leftCenterX, CMP_PARAPET_H + COPING_H / 2, CMP_Z);
+            groupCompareRoot.add(leftCoping);
+
+            const leftBotY = CMP_RAIL_Y + CITA_RAIL_H + 0.006;
+            const leftTopY = leftBotY + CMP_PANEL_H + 0.006;
+            addRailBox(groupCompareRoot, unitW, CITA_RAIL_H, CITA_RAIL_D, leftCenterX, CMP_RAIL_Y + CITA_RAIL_H / 2, CMP_Z);
+            addRailBox(groupCompareRoot, unitW, CITA_RAIL_H, CITA_RAIL_D, leftCenterX, leftTopY + CITA_RAIL_H / 2, CMP_Z);
+
+            const leftFullH = (leftTopY + CITA_RAIL_H) - CMP_RAIL_Y;
+            [-unitW / 2 + 0.012, unitW / 2 - 0.012].forEach(ox => {
+                const j = new THREE.Mesh(new THREE.BoxGeometry(0.024, leftFullH, CITA_RAIL_D), matAluminum);
+                j.position.set(leftCenterX + ox, CMP_RAIL_Y + leftFullH / 2, CMP_Z);
+                groupCompareRoot.add(j);
+            });
+
+            for (let i = 0; i < 2; i++) {
+                const p = buildCitaliPanel(CMP_PANEL_W - 0.004, CMP_PANEL_H, i === 0, i === 0, false);
+                p.group.position.set(CMP_LEFT_START_X + i * CMP_PANEL_W, leftBotY, CMP_Z);
+                groupCompareRoot.add(p.group);
+                cmpLeftPanels.push(p.group);
+                if (i === 0) cmpLeftHandle = p.leverPivot;
+            }
+
+            // ---- RIGHT UNIT: USTA CAM BALKON PRO GOLD KASETLİ ----
+            const rightCenterX = CMP_RIGHT_START_X + CMP_PANEL_W;
+            const rightParapet = new THREE.Mesh(new THREE.BoxGeometry(unitW + 0.04, CMP_PARAPET_H, 0.16), matPlaster);
+            rightParapet.position.set(rightCenterX, CMP_PARAPET_H / 2, CMP_Z);
+            rightParapet.castShadow = true;
+            groupCompareRoot.add(rightParapet);
+
+            const rightCoping = new THREE.Mesh(new THREE.BoxGeometry(unitW + 0.08, COPING_H, 0.21), matCoping);
+            rightCoping.position.set(rightCenterX, CMP_PARAPET_H + COPING_H / 2, CMP_Z);
+            groupCompareRoot.add(rightCoping);
+
+            const plaque = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.84, 0.21),
+                new THREE.MeshStandardMaterial({ map: getBrandingTexture(), roughness: 0.35 })
+            );
+            plaque.position.set(rightCenterX, 0.48, CMP_Z + 0.083);
+            groupCompareRoot.add(plaque);
+
+            const rightBotY = CMP_RAIL_Y + RAIL_H + 0.008;
+            const rightTopY = rightBotY + CMP_PANEL_H + 0.008;
+            addRailBox(groupCompareRoot, unitW + 0.04, RAIL_H, RAIL_D, rightCenterX, CMP_RAIL_Y + RAIL_H / 2, CMP_Z);
+            addRailBox(groupCompareRoot, unitW + 0.04, RAIL_H, RAIL_D, rightCenterX, rightTopY + RAIL_H / 2, CMP_Z);
+
+            const rightFullH = (rightTopY + RAIL_H) - CMP_RAIL_Y;
+            [-(unitW + 0.04) / 2 + 0.018, (unitW + 0.04) / 2 - 0.018].forEach(ox => {
+                const j = new THREE.Mesh(new THREE.BoxGeometry(0.036, rightFullH, RAIL_D), matAluminum);
+                j.position.set(rightCenterX + ox, CMP_RAIL_Y + rightFullH / 2, CMP_Z);
+                groupCompareRoot.add(j);
+            });
+
+            for (let i = 0; i < 2; i++) {
+                const p = buildProGoldPanel(CMP_PANEL_W - 0.004, CMP_PANEL_H, i === 0, true, false);
+                p.group.position.set(CMP_RIGHT_START_X + i * CMP_PANEL_W, rightBotY, CMP_Z);
+                groupCompareRoot.add(p.group);
+                cmpRightPanels.push(p.group);
+                if (i === 0) cmpRightHandle = p.leverPivot;
+            }
+
+            scene.add(groupCompareRoot);
+            updateKinematics(openProgress);
+        }
+
+        // =========================================================================
+        // 8. KINEMATICS, WEATHER SIMULATION & CALLOUT PROJECTION
+        // =========================================================================
+        function smoothstep(edge0, edge1, x) {
+            const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+            return t * t * (3 - 2 * t);
+        }
+
+        function updateWeatherHUD() {
+            const hud = document.getElementById('weather-hud');
+            const body = document.getElementById('weather-hud-body');
+            if (!isBadWeather) {
+                hud.classList.add('hidden');
+                return;
+            }
+            hud.classList.remove('hidden');
+
+            if (activeSystem === 'citali') {
+                body.innerHTML = `
+                    <div class="col-span-2 rounded-xl bg-rose-500/15 border border-rose-400/30 p-2 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block font-bold text-rose-300">Çıtalı Sistem • İç Sıcaklık: ~11°C</span>
+                            <span class="text-slate-200 text-[10px]">Rüzgarla hafif esneme ve ara çıtadan ince su sızıntısı riski.</span>
+                        </div>
+                        <span class="text-rose-300 font-bold text-sm shrink-0">11°C</span>
+                    </div>`;
+            } else if (activeSystem === 'progold') {
+                body.innerHTML = `
+                    <div class="col-span-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 p-2 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block font-bold text-emerald-300">Usta Cam Balkon PRO GOLD • İç Sıcaklık: ~18°C</span>
+                            <span class="text-slate-100 text-[10px]">Sıfır sallantı; karşılıklı EPDM conta suyu dışarıda tutar.</span>
+                        </div>
+                        <span class="text-emerald-300 font-bold text-sm shrink-0">18°C</span>
+                    </div>`;
+            } else {
+                body.innerHTML = `
+                    <div class="rounded-xl bg-rose-500/15 border border-rose-400/30 p-1.5">
+                        <span class="block font-bold text-rose-300">Çıtalı: ~11°C</span>
+                        <span class="text-slate-200 text-[9.5px]">Hafif sallantı &amp; sızıntı riski</span>
+                    </div>
+                    <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/35 p-1.5">
+                        <span class="block font-bold text-emerald-300">Usta Cam Balkon: ~18°C</span>
+                        <span class="text-slate-100 text-[9.5px]">Sabit, kuru &amp; sıcak iç mekan</span>
+                    </div>`;
+            }
+        }
+
+        function updateWeatherEffects(dt) {
+            const targetW = isBadWeather ? 1 : 0;
+            if (weatherBlend === 0 && targetW === 0) return;
+
+            weatherBlend += (targetW - weatherBlend) * Math.min(1, dt * 4);
+            if (Math.abs(weatherBlend - targetW) < 0.002) weatherBlend = targetW;
+            weatherTime += dt;
+
+            if (stormSkyMat) stormSkyMat.opacity = weatherBlend;
+            if (hemiLight) hemiLight.intensity = THREE.MathUtils.lerp(1.15, 0.72, weatherBlend);
+            if (keyLight) keyLight.intensity = THREE.MathUtils.lerp(1.65, 0.85, weatherBlend);
+            if (fillLight) fillLight.intensity = THREE.MathUtils.lerp(0.65, 0.45, weatherBlend);
+
+            if (rainLines) {
+                rainLines.visible = weatherBlend > 0.05;
+                if (rainLines.visible) {
+                    const posAttr = rainLines.geometry.attributes.position;
+                    const count = rainVelocities.length;
+                    for (let i = 0; i < count; i++) {
+                        const idx = i * 6;
+                        const v = rainVelocities[i] * dt;
+                        rainPositions[idx + 1] -= v;
+                        rainPositions[idx + 4] -= v;
+                        rainPositions[idx] += v * 0.16;
+                        rainPositions[idx + 3] += v * 0.16;
+
+                        if (rainPositions[idx + 4] < 0.0) {
+                            const rx = (Math.random() - 0.5) * 6.5;
+                            const ry = 3.8 + Math.random() * 0.8;
+                            const rz = -1.2 - Math.random() * 2.2;
+                            rainPositions[idx] = rx;
+                            rainPositions[idx + 1] = ry;
+                            rainPositions[idx + 2] = rz;
+                            rainPositions[idx + 3] = rx + 0.04;
+                            rainPositions[idx + 4] = ry - 0.22;
+                            rainPositions[idx + 5] = rz + 0.08;
+                        }
+                    }
+                    posAttr.needsUpdate = true;
+                }
+            }
+
+            const showLeaks = isBadWeather && openProgress < 0.06;
+            citaLeakGroups.forEach(grp => {
+                grp.visible = showLeaks;
+                if (showLeaks) {
+                    grp.children.forEach(drop => {
+                        drop.position.y -= drop.userData.speed * dt;
+                        if (drop.position.y < 0.08) drop.position.y = 1.35;
+                    });
+                }
+            });
+        }
+
+        function updateKinematics(p) {
+            const longP = (openMode === 'all' || openMode === 'long') ? p : 0;
+            const shortP = (openMode === 'all' || openMode === 'short') ? p : 0;
+
+            const handleAngleLong = -smoothstep(0, 0.08, longP) * (Math.PI / 2);
+            const handleAngleShort = -smoothstep(0, 0.08, shortP) * (Math.PI / 2);
+            if (handleLeverLong) handleLeverLong.rotation.z = handleAngleLong;
+            if (handleLeverShort) handleLeverShort.rotation.z = -handleAngleShort;
+            if (citaliHandleLeverLong) citaliHandleLeverLong.rotation.z = handleAngleLong;
+            if (citaliHandleLeverShort) citaliHandleLeverShort.rotation.z = -handleAngleShort;
+            if (cmpLeftHandle) cmpLeftHandle.rotation.z = -smoothstep(0, 0.08, p) * (Math.PI / 2);
+            if (cmpRightHandle) cmpRightHandle.rotation.z = -smoothstep(0, 0.08, p) * (Math.PI / 2);
+
+            const windRattle = (weatherBlend > 0.1 && p < 0.05)
+                ? Math.sin(weatherTime * 15) * 0.0045 * weatherBlend
+                : 0;
+
+            const applyLongSet = (panelArr, isCitaliSet) => {
+                for (let i = 0; i < panelArr.length; i++) {
+                    const startT = 0.08 + i * 0.21;
+                    const midT = startT + 0.11;
+                    const endT = startT + 0.21;
+
+                    const slideT = smoothstep(startT, midT, longP);
+                    const swingT = smoothstep(midT, endT, longP);
+
+                    let posX = THREE.MathUtils.lerp(LONG_CLOSED_X[i], LONG_STACK_X[i], slideT);
+                    let rotY = -swingT * (Math.PI * 0.48);
+
+                    if (contaPoseBlend > 0.001 && i === 1 && p < 0.02) {
+                        rotY = THREE.MathUtils.lerp(rotY, -0.66, contaPoseBlend);
+                    }
+                    if (isCitaliSet && windRattle !== 0) {
+                        rotY += windRattle * (i % 2 === 0 ? 1 : -0.8);
+                    }
+
+                    panelArr[i].position.x = posX;
+                    panelArr[i].rotation.y = rotY;
+                }
+            };
+            applyLongSet(longPanels, false);
+            applyLongSet(citaliLongPanels, true);
+
+            const applyShortSet = (panelArr, isCitaliSet) => {
+                for (let i = 0; i < panelArr.length; i++) {
+                    const startT = 0.10 + i * 0.36;
+                    const midT = startT + 0.16;
+                    const endT = startT + 0.34;
+
+                    const slideT = smoothstep(startT, midT, shortP);
+                    const swingT = smoothstep(midT, endT, shortP);
+
+                    const posZ = THREE.MathUtils.lerp(SHORT_CLOSED_Z[i], SHORT_STACK_Z[i], slideT);
+                    let rotY = Math.PI / 2 + swingT * (Math.PI * 0.48);
+
+                    if (isCitaliSet && windRattle !== 0) {
+                        rotY += windRattle * 0.9;
+                    }
+
+                    panelArr[i].position.z = posZ;
+                    panelArr[i].rotation.y = rotY;
+                }
+            };
+            applyShortSet(shortPanels, false);
+            applyShortSet(citaliShortPanels, true);
+
+            const applyCompareSet = (panelArr, startX, isCitaliSet) => {
+                for (let i = 0; i < panelArr.length; i++) {
+                    const startT = 0.08 + i * 0.38;
+                    const midT = startT + 0.16;
+                    const endT = startT + 0.36;
+
+                    const slideT = smoothstep(startT, midT, p);
+                    const swingT = smoothstep(midT, endT, p);
+
+                    const closedX = startX + i * CMP_PANEL_W;
+                    const stackX = startX + i * STACK_STEP;
+                    const posX = THREE.MathUtils.lerp(closedX, stackX, slideT);
+                    let rotY = -swingT * (Math.PI * 0.48);
+
+                    if (contaPoseBlend > 0.001 && i === 0 && p < 0.02) {
+                        rotY = THREE.MathUtils.lerp(rotY, -0.58, contaPoseBlend);
+                    }
+                    if (isCitaliSet && windRattle !== 0) {
+                        rotY += windRattle;
+                    }
+
+                    panelArr[i].position.x = posX;
+                    panelArr[i].rotation.y = rotY;
+                }
+            };
+            applyCompareSet(cmpLeftPanels, CMP_LEFT_START_X, true);
+            applyCompareSet(cmpRightPanels, CMP_RIGHT_START_X, false);
+
+            const pct = Math.round(p * 100);
+            document.getElementById('percent-label').textContent = `${pct}%`;
+            const stageEl = document.getElementById('stage-label');
+            if (isContaPose && p < 0.02) {
+                stageEl.textContent = activeSystem === 'citali'
+                    ? 'Ara Çıta İnceleme • Tek Yönlü Çıta & Açık Cam'
+                    : activeSystem === 'compare'
+                        ? 'Karşılaştırma • Çıta vs Karşılıklı EPDM Conta'
+                        : 'Conta İnceleme • Karşılıklı EPDM Görünümü';
+            } else if (pct === 0) {
+                stageEl.textContent = activeSystem === 'compare'
+                    ? '1:1 Karşılaştırma • Kapalı'
+                    : (openMode === 'long' ? 'Uzun Kenar' : openMode === 'short' ? 'Kısa Kenar' : 'Çift Kenar') + ' • Kapalı & Kilitli';
+            } else if (pct < 95) {
+                stageEl.textContent = activeSystem === 'compare' ? '1:1 Karşılaştırma • Senkron Katlanıyor' : 'Çift Kenar • Katlanıyor';
+            } else {
+                stageEl.textContent = activeSystem === 'compare' ? '1:1 Karşılaştırma • Tam Açık' : 'Tam Açık & Toplanmış';
+            }
+        }
+
+        function projectToScreen(vec3) {
+            const v = vec3.clone().project(camera);
+            return {
+                x: (v.x * 0.5 + 0.5) * window.innerWidth,
+                y: (-v.y * 0.5 + 0.5) * window.innerHeight,
+                visible: v.z < 1.0
+            };
+        }
+
+        function updateCalloutOverlay() {
+            const leftBadge = document.getElementById('cmp-label-left');
+            const rightBadge = document.getElementById('cmp-label-right');
+            if (activeSystem === 'compare') {
+                const lp = projectToScreen(new THREE.Vector3(CMP_LEFT_START_X + CMP_PANEL_W, 2.52, CMP_Z));
+                const rp = projectToScreen(new THREE.Vector3(CMP_RIGHT_START_X + CMP_PANEL_W, 2.52, CMP_Z));
+                leftBadge.classList.toggle('hidden', !lp.visible);
+                rightBadge.classList.toggle('hidden', !rp.visible);
+                leftBadge.style.left = `${lp.x}px`;
+                leftBadge.style.top = `${lp.y}px`;
+                rightBadge.style.left = `${rp.x}px`;
+                rightBadge.style.top = `${rp.y}px`;
+            } else {
+                leftBadge.classList.add('hidden');
+                rightBadge.classList.add('hidden');
+            }
+
+            const svg = document.getElementById('callout-svg');
+            const card = document.getElementById('callout-card');
+            if (!activeCalloutKey || activeSystem === 'compare') {
+                svg.classList.add('hidden');
+                card.classList.add('callout-hidden');
+                return;
+            }
+
+            const dict = activeSystem === 'citali' ? CALLOUTS_CITALI : CALLOUTS_PROGOLD;
+            const info = dict[activeCalloutKey];
+            if (!info) return;
+
+            const pt = projectToScreen(info.anchor());
+            if (!pt.visible) {
+                svg.classList.add('hidden');
+                return;
+            }
+
+            svg.classList.remove('hidden');
+            card.classList.remove('callout-hidden');
+
+            const isMobile = window.innerWidth < 640;
+            const cardW = card.offsetWidth || 300;
+            const cardH = card.offsetHeight || 130;
+
+            let cardX, cardY;
+            if (isMobile) {
+                cardX = (window.innerWidth - cardW) / 2;
+                cardY = isBadWeather ? 218 : 140;
+            } else {
+                cardX = Math.min(window.innerWidth - cardW - 24, Math.max(255, pt.x + 48));
+                cardY = Math.min(window.innerHeight - cardH - 190, Math.max(82, pt.y - cardH / 2));
+            }
+            card.style.left = `${cardX}px`;
+            card.style.top = `${cardY}px`;
+
+            const lineEndX = cardX + cardW * 0.5;
+            const lineEndY = isMobile ? (cardY + cardH) : (cardY + cardH * 0.5);
+
+            document.getElementById('callout-dot-outer').setAttribute('cx', pt.x);
+            document.getElementById('callout-dot-outer').setAttribute('cy', pt.y);
+            document.getElementById('callout-dot-inner').setAttribute('cx', pt.x);
+            document.getElementById('callout-dot-inner').setAttribute('cy', pt.y);
+            document.getElementById('callout-pulse').setAttribute('cx', pt.x);
+            document.getElementById('callout-pulse').setAttribute('cy', pt.y);
+
+            const line = document.getElementById('callout-line');
+            line.setAttribute('x1', pt.x);
+            line.setAttribute('y1', pt.y);
+            line.setAttribute('x2', lineEndX);
+            line.setAttribute('y2', lineEndY);
+        }
+
+        // =========================================================================
+        // 9. RESPONSIVE CAMERA PRESETS & SYSTEM SWITCHING
+        // =========================================================================
+        function isPortraitMobile() {
+            return window.innerWidth < 680 || (window.innerHeight / window.innerWidth) > 1.15;
+        }
+
+        function getCameraPreset(key) {
+            const mob = isPortraitMobile();
+
+            if (activeSystem === 'compare') {
+                const distMul = mob ? 1.48 : 1.0;
+                const yShift = mob ? 0.16 : 0.0;
+                if (key === 'handle') {
+                    return {
+                        pos: new THREE.Vector3(0.0, 1.56 + yShift, 2.35 * distMul),
+                        target: new THREE.Vector3(0.0, 1.52 + yShift, CMP_Z)
+                    };
+                }
+                if (key === 'rollers') {
+                    return {
+                        pos: new THREE.Vector3(0.0, 1.08 + yShift, 2.05 * distMul),
+                        target: new THREE.Vector3(0.0, 0.96 + yShift, CMP_Z)
+                    };
+                }
+                if (key === 'seal') {
+                    return {
+                        pos: new THREE.Vector3(0.0, 1.64 + yShift, 2.15 * distMul),
+                        target: new THREE.Vector3(0.0, 1.58 + yShift, CMP_Z)
+                    };
+                }
+                return {
+                    pos: new THREE.Vector3(0.0, 1.68 + yShift, 3.35 * distMul),
+                    target: new THREE.Vector3(0.0, 1.48 + yShift, CMP_Z)
+                };
+            }
+
+            const distMul = mob ? 1.38 : 1.0;
+            const yShift = mob ? 0.14 : 0.0;
+
+            if (key === 'handle') {
+                const hx = LONG_CLOSED_X[0] + LONG_PANEL_W - 0.02;
+                return {
+                    pos: new THREE.Vector3(hx + 0.12, 1.58 + yShift, Z_CORNER + 1.05 * distMul),
+                    target: new THREE.Vector3(hx, 1.54 + yShift, Z_CORNER)
+                };
+            }
+            if (key === 'rollers') {
+                const rx = LONG_CLOSED_X[1] + 0.15;
+                return {
+                    pos: new THREE.Vector3(rx + 0.18, 1.05 + yShift, Z_CORNER + 0.92 * distMul),
+                    target: new THREE.Vector3(rx, 0.96 + yShift, Z_CORNER)
+                };
+            }
+            if (key === 'seal') {
+                const sx = LONG_CLOSED_X[2];
+                return {
+                    pos: new THREE.Vector3(sx + 0.28, 1.72 + yShift, Z_CORNER + 1.05 * distMul),
+                    target: new THREE.Vector3(sx - 0.04, 1.66 + yShift, Z_CORNER + 0.08)
+                };
+            }
+            return {
+                pos: new THREE.Vector3(-1.35 * distMul, 2.05 + yShift, 3.15 * distMul),
+                target: new THREE.Vector3(0.05, 1.42 + yShift, 0.0)
+            };
+        }
+
+        function setXRayMode(enabled) {
+            isXRayEnabled = enabled;
+            document.getElementById('toggle-xray').checked = enabled;
+            railShellMeshes.forEach(m => {
+                m.material = enabled ? matAluminumXray : matAluminum;
+            });
+            lockRodMeshes.forEach(r => {
+                r.visible = enabled;
+            });
+        }
+
+        function showFeature(key, animateCam = true) {
+            document.querySelectorAll('.cam-pill').forEach(btn => {
+                const isMatch = btn.dataset.cam === key;
+                btn.classList.toggle('bg-orange-500', isMatch);
+                btn.classList.toggle('text-white', isMatch);
+                btn.classList.toggle('font-semibold', isMatch);
+                btn.classList.toggle('bg-white/10', !isMatch);
+                btn.classList.toggle('text-slate-200', !isMatch);
+            });
+
+            setXRayMode(key === 'rollers');
+
+            if (key === 'seal') {
+                isPlaying = false;
+                updatePlayIcons();
+                targetProgress = 0;
+                isContaPose = true;
+            } else {
+                isContaPose = false;
+            }
+
+            if (activeSystem === 'compare') {
+                activeCalloutKey = null;
+                const cmpCard = document.getElementById('compare-card');
+                const info = COMPARE_DATA[key] || COMPARE_DATA.overview;
+                document.getElementById('compare-card-title').textContent = info.title;
+                document.getElementById('compare-left-desc').textContent = info.left;
+                document.getElementById('compare-right-desc').textContent = info.right;
+                cmpCard.classList.remove('callout-hidden');
+            } else {
+                document.getElementById('compare-card').classList.add('callout-hidden');
+                activeCalloutKey = key;
+                const dict = activeSystem === 'citali' ? CALLOUTS_CITALI : CALLOUTS_PROGOLD;
+                const info = dict[key];
+                if (info) {
+                    document.getElementById('callout-title').textContent = info.title;
+                    document.getElementById('callout-desc').textContent = info.desc;
+                    document.getElementById('callout-tag').textContent = info.tag;
+                }
+            }
+
+            if (animateCam) {
+                const preset = getCameraPreset(key);
+                camTransition = {
+                    fromPos: camera.position.clone(),
+                    toPos: preset.pos,
+                    fromTarget: controls.target.clone(),
+                    toTarget: preset.target,
+                    t: 0
+                };
+            }
+        }
+
+        function setActiveSystem(sys) {
+            activeSystem = sys;
+            isContaPose = false;
+
+            // Lazy-build selected 3D system on demand
+            if (sys === 'citali') ensureCitaliSystem();
+            if (sys === 'compare') ensureComparisonStage();
+
+            sharedArchitectureGroup.visible = (sys !== 'compare');
+            if (groupProGoldRoot) groupProGoldRoot.visible = (sys === 'progold');
+            if (groupCitaliRoot) groupCitaliRoot.visible = (sys === 'citali');
+            if (groupCompareRoot) groupCompareRoot.visible = (sys === 'compare');
+
+            document.querySelectorAll('.sys-btn').forEach(btn => {
+                const isMatch = btn.dataset.system === sys;
+                btn.classList.remove('bg-orange-500', 'bg-rose-500', 'bg-emerald-500', 'text-white', 'bg-white/10', 'text-slate-200', 'bg-emerald-500/20', 'text-emerald-200');
+                if (isMatch) {
+                    btn.classList.add(sys === 'citali' ? 'bg-rose-500' : sys === 'compare' ? 'bg-emerald-500' : 'bg-orange-500', 'text-white');
+                } else if (btn.dataset.system === 'compare') {
+                    btn.classList.add('bg-emerald-500/20', 'text-emerald-200');
+                } else {
+                    btn.classList.add('bg-white/10', 'text-slate-200');
+                }
+            });
+
+            const sub = document.getElementById('brand-sub');
+            if (sys === 'progold') {
+                sub.textContent = 'PRO GOLD • Kasetli Seri';
+                document.getElementById('cam-label-handle').textContent = 'İspanyolet';
+                document.getElementById('cam-label-seal').textContent = 'Conta Detayı';
+            } else if (sys === 'citali') {
+                sub.textContent = 'Standart Çıtalı Sistem';
+                document.getElementById('cam-label-handle').textContent = 'Kol Detayı';
+                document.getElementById('cam-label-seal').textContent = 'Ara Çıta';
+            } else {
+                sub.textContent = '1:1 Sistem Karşılaştırma';
+                document.getElementById('cam-label-handle').textContent = 'Kol & Kilit';
+                document.getElementById('cam-label-seal').textContent = 'Çıta vs Conta';
+            }
+
+            updateWeatherHUD();
+            showFeature('overview', true);
+        }
+
+        function setProfileColor(colorKey) {
+            const palette = {
+                antrasit: { hex: 0x2e343d, rough: 0.72, metal: 0.22 },
+                bronz:    { hex: 0x5c4636, rough: 0.74, metal: 0.25 },
+                vizon:    { hex: 0x8f8276, rough: 0.76, metal: 0.18 },
+                eloksal:  { hex: 0xbcc4cc, rough: 0.56, metal: 0.42 }
+            };
+            const p = palette[colorKey] || palette.antrasit;
+            matAluminum.color.setHex(p.hex);
+            matAluminum.roughness = p.rough;
+            matAluminum.metalness = p.metal;
+
+            document.querySelectorAll('.profile-btn').forEach(btn => {
+                const active = btn.dataset.profile === colorKey;
+                btn.classList.toggle('bg-orange-500', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('font-semibold', active);
+                btn.classList.toggle('bg-white/10', !active);
+                btn.classList.toggle('text-slate-200', !active);
+            });
+        }
+
+        function setGlassTint(tintKey) {
+            const tints = {
+                clear:  { hex: 0xe6f2f5, opacity: 0.30 },
+                smoked: { hex: 0x3b444f, opacity: 0.46 },
+                bronze: { hex: 0x6b5344, opacity: 0.44 }
+            };
+            const t = tints[tintKey] || tints.clear;
+            matGlass.color.setHex(t.hex);
+            matGlass.opacity = t.opacity;
+
+            document.querySelectorAll('.tint-btn').forEach(btn => {
+                const active = btn.dataset.tint === tintKey;
+                btn.classList.toggle('bg-orange-500', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('font-semibold', active);
+                btn.classList.toggle('bg-white/10', !active);
+                btn.classList.toggle('text-slate-200', !active);
+            });
+        }
+
+        function setCitaStripMaterial(matType) {
+            activeCitaMatType = matType;
+            const targetMat = matType === 'aluminum' ? matThinAluCita : matPlasticCita;
+            citaStripMeshes.forEach(m => { m.material = targetMat; });
+
+            document.querySelectorAll('.cita-mat-btn').forEach(btn => {
+                const active = btn.dataset.citamat === matType;
+                btn.classList.toggle('bg-orange-500', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('font-semibold', active);
+                btn.classList.toggle('bg-white/10', !active);
+                btn.classList.toggle('text-slate-200', !active);
+            });
+        }
+
+        function updatePlayIcons() {
+            document.getElementById('icon-play').classList.toggle('hidden', isPlaying);
+            document.getElementById('icon-pause').classList.toggle('hidden', !isPlaying);
+        }
+
+        function stepCameraZoom(factor) {
+            camTransition = null;
+            const offset = camera.position.clone().sub(controls.target);
+            const curDist = offset.length();
+            const newDist = THREE.MathUtils.clamp(curDist * factor, controls.minDistance, controls.maxDistance);
+            offset.setLength(newDist);
+            camera.position.copy(controls.target).add(offset);
+            controls.update();
+        }
+
+        // =========================================================================
+        // 10. UI EVENT BINDINGS
+        // =========================================================================
+        function bindUIEvents() {
+            const hideHint = () => {
+                if (!userInteracted) {
+                    userInteracted = true;
+                    document.getElementById('gesture-hint').classList.add('fade-out');
+                }
+            };
+
+            renderer.domElement.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                hideHint();
+                const dir = Math.sign(e.deltaY);
+                if (dir !== 0) {
+                    stepCameraZoom(dir > 0 ? 1.10 : 0.90);
+                }
+            }, { passive: false });
+
+            renderer.domElement.addEventListener('pointerdown', () => {
+                hideHint();
+                camTransition = null;
+            });
+
+            document.getElementById('btn-zoom-in').addEventListener('click', () => stepCameraZoom(0.84));
+            document.getElementById('btn-zoom-out').addEventListener('click', () => stepCameraZoom(1.18));
+
+            document.querySelectorAll('.sys-btn').forEach(btn => {
+                btn.addEventListener('click', () => setActiveSystem(btn.dataset.system));
+            });
+
+            document.querySelectorAll('.cam-pill').forEach(btn => {
+                btn.addEventListener('click', () => showFeature(btn.dataset.cam, true));
+            });
+
+            document.querySelectorAll('.profile-btn').forEach(btn => {
+                btn.addEventListener('click', () => setProfileColor(btn.dataset.profile));
+            });
+
+            document.getElementById('callout-close').addEventListener('click', () => {
+                activeCalloutKey = null;
+                document.getElementById('callout-card').classList.add('callout-hidden');
+                document.getElementById('callout-svg').classList.add('hidden');
+            });
+            document.getElementById('compare-card-close').addEventListener('click', () => {
+                document.getElementById('compare-card').classList.add('callout-hidden');
+            });
+
+            document.getElementById('btn-play').addEventListener('click', () => {
+                isContaPose = false;
+                isPlaying = !isPlaying;
+                if (isPlaying && openProgress >= 0.99) playDirection = -1;
+                if (isPlaying && openProgress <= 0.01) playDirection = 1;
+                targetProgress = null;
+                updatePlayIcons();
+            });
+
+            const slider = document.getElementById('open-slider');
+            slider.addEventListener('input', (e) => {
+                isPlaying = false;
+                isContaPose = false;
+                targetProgress = null;
+                updatePlayIcons();
+                openProgress = parseFloat(e.target.value) / 100;
+                updateKinematics(openProgress);
+            });
+
+            const btnWeather = document.getElementById('btn-weather');
+            btnWeather.addEventListener('click', () => {
+                ensureWeatherAssets();
+                isBadWeather = !isBadWeather;
+                btnWeather.classList.toggle('bg-sky-500/30', isBadWeather);
+                btnWeather.classList.toggle('border-sky-400/60', isBadWeather);
+                if (isBadWeather) {
+                    isPlaying = false;
+                    isContaPose = false;
+                    targetProgress = 0;
+                    updatePlayIcons();
+                }
+                updateWeatherHUD();
+            });
+
+            const drawer = document.getElementById('settings-drawer');
+            document.getElementById('btn-settings').addEventListener('click', () => {
+                drawer.classList.toggle('hidden');
+            });
+            document.getElementById('btn-close-settings').addEventListener('click', () => {
+                drawer.classList.add('hidden');
+            });
+
+            document.getElementById('toggle-xray').addEventListener('change', (e) => {
+                setXRayMode(e.target.checked);
+            });
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    openMode = btn.dataset.mode;
+                    document.querySelectorAll('.mode-btn').forEach(b => {
+                        const active = b.dataset.mode === openMode;
+                        b.classList.toggle('bg-orange-500', active);
+                        b.classList.toggle('text-white', active);
+                        b.classList.toggle('font-semibold', active);
+                        b.classList.toggle('bg-white/10', !active);
+                        b.classList.toggle('text-slate-200', !active);
+                    });
+                    updateKinematics(openProgress);
+                });
+            });
+
+            document.querySelectorAll('.tint-btn').forEach(btn => {
+                btn.addEventListener('click', () => setGlassTint(btn.dataset.tint));
+            });
+
+            document.querySelectorAll('.cita-mat-btn').forEach(btn => {
+                btn.addEventListener('click', () => setCitaStripMaterial(btn.dataset.citamat));
+            });
+
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                drawer.classList.add('hidden');
+                showFeature('overview', true);
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // =========================================================================
+        // 11. MAIN INITIALIZATION & ANIMATION LOOP
+        // =========================================================================
+        let lastTime = performance.now();
+
+        function init() {
+            try {
+                const container = document.getElementById('canvas-container');
+                const isMob = window.innerWidth < 768;
+
+                renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMob ? 1.5 : 2));
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1.05;
+                container.appendChild(renderer.domElement);
+
+                scene = new THREE.Scene();
+
+                // Realistic Soft Studio Reflections
+                const pmremGenerator = new THREE.PMREMGenerator(renderer);
+                scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+                pmremGenerator.dispose();
+
+                camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 100);
+                const initialPreset = getCameraPreset('overview');
+                camera.position.copy(initialPreset.pos);
+
+                controls = new OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.07;
+                controls.enableZoom = false;
+                controls.minDistance = 0.55;
+                controls.maxDistance = 8.5;
+                controls.maxPolarAngle = Math.PI * 0.56;
+                controls.target.copy(initialPreset.target);
+                controls.update();
+
+                // Touch Pinch-to-Zoom
+                let lastPinchDist = 0;
+                renderer.domElement.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 2) {
+                        const dx = e.touches[0].clientX - e.touches[1].clientX;
+                        const dy = e.touches[0].clientY - e.touches[1].clientY;
+                        lastPinchDist = Math.hypot(dx, dy);
+                    }
+                }, { passive: true });
+                renderer.domElement.addEventListener('touchmove', (e) => {
+                    if (e.touches.length === 2) {
+                        const dx = e.touches[0].clientX - e.touches[1].clientX;
+                        const dy = e.touches[0].clientY - e.touches[1].clientY;
+                        const dist = Math.hypot(dx, dy);
+                        if (lastPinchDist > 0) {
+                            const ratio = THREE.MathUtils.clamp(lastPinchDist / dist, 0.92, 1.08);
+                            stepCameraZoom(ratio);
+                        }
+                        lastPinchDist = dist;
+                    }
+                }, { passive: true });
+
+                // Balanced Daylight Architectural Lighting (Optimized 1024 shadow map)
+                hemiLight = new THREE.HemisphereLight(0xf0f7ff, 0x8d99a8, 1.15);
+                scene.add(hemiLight);
+
+                keyLight = new THREE.DirectionalLight(0xfffaf0, 1.65);
+                keyLight.position.set(4.5, 6.8, 5.2);
+                keyLight.castShadow = true;
+                keyLight.shadow.mapSize.width = 1024;
+                keyLight.shadow.mapSize.height = 1024;
+                keyLight.shadow.camera.near = 1;
+                keyLight.shadow.camera.far = 20;
+                const d = 4.2;
+                keyLight.shadow.camera.left = -d;
+                keyLight.shadow.camera.right = d;
+                keyLight.shadow.camera.top = d;
+                keyLight.shadow.camera.bottom = -d;
+                keyLight.shadow.bias = -0.0004;
+                scene.add(keyLight);
+
+                fillLight = new THREE.DirectionalLight(0xdbeafe, 0.65);
+                fillLight.position.set(-4.5, 3.2, -3.5);
+                scene.add(fillLight);
+
+                // Build ONLY initial visible assets for ultra-fast startup
+                initMaterials();
+                buildPanoramicEnvironment();
+                buildSharedArchitecture();
+                buildProGoldSystem();
+                bindUIEvents();
+
+                updateKinematics(0);
+
+                // Fade out loading overlay immediately
+                const loader = document.getElementById('loading-overlay');
+                if (loader) {
+                    loader.classList.add('fade-out');
+                    setTimeout(() => loader.remove(), 350);
+                }
+
+                lastTime = performance.now();
+                animate();
+            } catch (err) {
+                console.error(err);
+                const loader = document.getElementById('loading-overlay');
+                if (loader) loader.remove();
+                const errBox = document.getElementById('error-box');
+                const errText = document.getElementById('error-text');
+                if (errBox && errText) {
+                    errText.textContent = err.message || 'WebGL başlatılamadı.';
+                    errBox.classList.remove('hidden');
+                }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const now = performance.now();
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            const targetConta = isContaPose ? 1 : 0;
+            if (Math.abs(contaPoseBlend - targetConta) > 0.001) {
+                contaPoseBlend += (targetConta - contaPoseBlend) * Math.min(1, dt * 6);
+                updateKinematics(openProgress);
+            }
+
+            if (targetProgress !== null) {
+                const diff = targetProgress - openProgress;
+                if (Math.abs(diff) < 0.003) {
+                    openProgress = targetProgress;
+                    targetProgress = null;
+                } else {
+                    openProgress += diff * Math.min(1, dt * 7);
+                }
+                document.getElementById('open-slider').value = (openProgress * 100).toFixed(1);
+                updateKinematics(openProgress);
+            }
+
+            if (isPlaying) {
+                if (playPauseTimer > 0) {
+                    playPauseTimer -= dt;
+                } else {
+                    openProgress += playDirection * dt * 0.22;
+                    if (openProgress >= 1) {
+                        openProgress = 1;
+                        playDirection = -1;
+                        playPauseTimer = 1.0;
+                    } else if (openProgress <= 0) {
+                        openProgress = 0;
+                        playDirection = 1;
+                        playPauseTimer = 1.0;
+                    }
+                    document.getElementById('open-slider').value = (openProgress * 100).toFixed(1);
+                    updateKinematics(openProgress);
+                }
+            }
+
+            updateWeatherEffects(dt);
+            if (weatherBlend > 0.05 && openProgress < 0.05) {
+                updateKinematics(openProgress);
+            }
+
+            if (camTransition) {
+                camTransition.t += dt * 2.2;
+                const ease = 1 - Math.pow(1 - Math.min(1, camTransition.t), 3);
+                camera.position.lerpVectors(camTransition.fromPos, camTransition.toPos, ease);
+                controls.target.lerpVectors(camTransition.fromTarget, camTransition.toTarget, ease);
+                if (camTransition.t >= 1) camTransition = null;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+            updateCalloutOverlay();
+        }
+
+        // Start immediately (fixes ES Module race condition where 'load' already fired)
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
